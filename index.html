@@ -34,13 +34,29 @@
                     <i class="fas fa-cloud-upload-alt"></i>
                     또는 PDF 파일을 여기에 드래그 &amp; 드롭하세요
                 </div>
+                <!-- 변환 도구 섹션 -->
+                <div class="conv-section">
+                    <div class="conv-divider"><span>파일 변환 도구</span></div>
+                    <div class="conv-cards">
+                        <button class="conv-card" id="welcome-img-btn">
+                            <i class="fas fa-images"></i>
+                            <strong>이미지 → PDF</strong>
+                            <small>JPG · PNG · GIF · WebP · BMP</small>
+                        </button>
+                        <button class="conv-card" id="welcome-word-btn">
+                            <i class="fas fa-file-word"></i>
+                            <strong>Word → PDF</strong>
+                            <small>.docx 문서 변환</small>
+                        </button>
+                    </div>
+                </div>
                 <div class="feature-list">
                     <div class="feature-item"><i class="fas fa-eye"></i> PDF 보기</div>
                     <div class="feature-item"><i class="fas fa-highlighter"></i> 형광펜·밑줄</div>
                     <div class="feature-item"><i class="fas fa-shapes"></i> 도형·화살표</div>
                     <div class="feature-item"><i class="fas fa-pen"></i> 자유 그리기</div>
-                    <div class="feature-item"><i class="fas fa-font"></i> 텍스트 추가</div>
-                    <div class="feature-item"><i class="fas fa-sticky-note"></i> 메모 노트</div>
+                    <div class="feature-item"><i class="fas fa-images"></i> 이미지 → PDF</div>
+                    <div class="feature-item"><i class="fas fa-file-word"></i> Word → PDF</div>
                     <div class="feature-item"><i class="fas fa-search"></i> 텍스트 검색</div>
                     <div class="feature-item"><i class="fas fa-save"></i> PDF 저장</div>
                 </div>
@@ -69,6 +85,9 @@
                         <div class="dd-item" data-action="save-as"><i class="fas fa-file-export"></i> 다른 이름으로 저장</div>
                         <div class="dd-sep"></div>
                         <div class="dd-item" data-action="print"><i class="fas fa-print"></i> 인쇄 <kbd>Ctrl+P</kbd></div>
+                        <div class="dd-sep"></div>
+                        <div class="dd-item" data-action="convert-image"><i class="fas fa-images"></i> 이미지 → PDF 변환</div>
+                        <div class="dd-item" data-action="convert-word"><i class="fas fa-file-word"></i> Word → PDF 변환</div>
                         <div class="dd-sep"></div>
                         <div class="dd-item" data-action="close-file"><i class="fas fa-times-circle"></i> 닫기</div>
                     </div>
@@ -380,10 +399,169 @@
 
     <!-- 파일 입력 -->
     <input type="file" id="file-input" accept=".pdf" style="display:none;">
+    <input type="file" id="img-file-input" accept="image/*" multiple style="display:none;">
+    <input type="file" id="word-file-input" accept=".docx,.doc" style="display:none;">
+
+    <!-- ===== 변환 모달 ===== -->
+    <div id="conv-modal" class="conv-modal hidden">
+        <div class="conv-backdrop" id="conv-backdrop"></div>
+        <div class="conv-dialog">
+            <!-- 헤더 -->
+            <div class="conv-hdr">
+                <div class="conv-hdr-title">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#E8340A" stroke-width="2">
+                        <path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4-4 4m4-4v12"/>
+                    </svg>
+                    PDF 변환 도구
+                </div>
+                <button class="conv-close-btn" id="conv-close-btn"><i class="fas fa-times"></i></button>
+            </div>
+
+            <!-- 탭 -->
+            <div class="conv-tabs">
+                <button class="conv-tab active" data-conv="image">
+                    <i class="fas fa-images"></i> 이미지 → PDF
+                </button>
+                <button class="conv-tab" data-conv="word">
+                    <i class="fas fa-file-word"></i> Word → PDF
+                </button>
+            </div>
+
+            <!-- ── 이미지 패널 ── -->
+            <div id="conv-panel-image" class="conv-panel active">
+                <div class="conv-dropzone" id="img-dropzone">
+                    <i class="fas fa-images conv-dz-icon"></i>
+                    <p class="conv-dz-title">이미지를 여기에 드래그하거나 클릭하세요</p>
+                    <p class="conv-dz-sub">JPG · PNG · GIF · WebP · BMP · SVG 지원 · 여러 파일 가능</p>
+                    <button class="btn-primary" id="img-select-btn"><i class="fas fa-plus"></i> 파일 선택</button>
+                </div>
+
+                <!-- 이미지 미리보기 목록 -->
+                <div id="img-list" class="img-list hidden"></div>
+
+                <!-- 이미지 옵션 -->
+                <div class="conv-opts">
+                    <div class="opt-row">
+                        <div class="opt-item">
+                            <label>페이지 크기</label>
+                            <select id="img-page-size">
+                                <option value="a4" selected>A4 세로 (210×297mm)</option>
+                                <option value="a4l">A4 가로 (297×210mm)</option>
+                                <option value="letter">Letter (216×279mm)</option>
+                                <option value="fit">이미지 크기 맞춤</option>
+                            </select>
+                        </div>
+                        <div class="opt-item">
+                            <label>여백</label>
+                            <select id="img-margin">
+                                <option value="0">없음</option>
+                                <option value="20" selected>좁게 (약 7mm)</option>
+                                <option value="40">보통 (약 14mm)</option>
+                                <option value="60">넓게 (약 21mm)</option>
+                            </select>
+                        </div>
+                        <div class="opt-item">
+                            <label>이미지 배치</label>
+                            <select id="img-fit">
+                                <option value="contain" selected>페이지에 맞춤</option>
+                                <option value="fill">꽉 채우기</option>
+                                <option value="center">원본 크기 중앙</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Word 패널 ── -->
+            <div id="conv-panel-word" class="conv-panel">
+                <div class="conv-dropzone" id="word-dropzone">
+                    <i class="fas fa-file-word conv-dz-icon" style="color:#2B579A;"></i>
+                    <p class="conv-dz-title">Word 파일을 여기에 드래그하거나 클릭하세요</p>
+                    <p class="conv-dz-sub">.docx 파일 지원 (mammoth.js 기반 변환)</p>
+                    <button class="btn-primary" id="word-select-btn"><i class="fas fa-plus"></i> 파일 선택</button>
+                </div>
+
+                <!-- 선택된 Word 파일 표시 -->
+                <div id="word-file-bar" class="word-file-bar hidden">
+                    <i class="fas fa-file-word" style="color:#2B579A; font-size:20px;"></i>
+                    <span id="word-fname" class="word-fname"></span>
+                    <button class="word-remove-btn" id="word-remove-btn" title="파일 제거"><i class="fas fa-times"></i></button>
+                </div>
+
+                <!-- Word 옵션 -->
+                <div class="conv-opts">
+                    <div class="opt-row">
+                        <div class="opt-item">
+                            <label>페이지 크기</label>
+                            <select id="word-page-size">
+                                <option value="a4" selected>A4 (210×297mm)</option>
+                                <option value="letter">Letter (216×279mm)</option>
+                            </select>
+                        </div>
+                        <div class="opt-item">
+                            <label>기본 글자 크기</label>
+                            <select id="word-fontsize">
+                                <option value="10">10pt</option>
+                                <option value="11">11pt</option>
+                                <option value="12" selected>12pt</option>
+                                <option value="14">14pt</option>
+                            </select>
+                        </div>
+                        <div class="opt-item">
+                            <label>여백</label>
+                            <select id="word-margin">
+                                <option value="56">좁게 (20mm)</option>
+                                <option value="72" selected>보통 (25mm)</option>
+                                <option value="96">넓게 (34mm)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Word HTML 미리보기 -->
+                <div id="word-preview-wrap" class="word-preview-wrap hidden">
+                    <div class="word-preview-hdr">
+                        <i class="fas fa-eye"></i> 내용 미리보기
+                        <span id="word-preview-info" class="word-preview-info"></span>
+                    </div>
+                    <div id="word-preview-body" class="word-preview-body"></div>
+                </div>
+            </div>
+
+            <!-- 진행 표시 -->
+            <div id="conv-progress-wrap" class="conv-progress-wrap hidden">
+                <div class="conv-progress-bar-bg">
+                    <div id="conv-progress-bar" class="conv-progress-bar-fill"></div>
+                </div>
+                <span id="conv-progress-txt">변환 중...</span>
+            </div>
+
+            <!-- 푸터 -->
+            <div class="conv-footer">
+                <button class="btn-small" id="conv-cancel-btn">취소</button>
+                <div style="flex:1;"></div>
+                <button class="btn-small btn-primary" id="conv-start-btn">
+                    <i class="fas fa-cog"></i> 변환 시작
+                </button>
+                <button class="btn-small btn-primary hidden" id="conv-download-btn">
+                    <i class="fas fa-download"></i> PDF 다운로드
+                </button>
+                <button class="btn-small tb-btn-accent hidden" id="conv-open-btn">
+                    <i class="fas fa-external-link-alt"></i> 편집기에서 열기
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Word 렌더링 컨테이너 (off-screen) -->
+    <div id="word-render-area" style="position:fixed;left:-99999px;top:0;z-index:-1;"></div>
+
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

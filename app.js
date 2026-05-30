@@ -1578,7 +1578,9 @@ function handleMenuAction(action) {
     case 'open':       openFileDialog(); break;
     case 'save':       savePDF(); break;
     case 'save-as':    savePDF(); break;
-    case 'print':      window.print(); break;
+    case 'print':         window.print(); break;
+    case 'convert-image': openConvertModal('image'); break;
+    case 'convert-word':  openConvertModal('word');  break;
     case 'close-file':
       if (confirm('현재 문서를 닫겠습니까?')) {
         DOM.editor.classList.add('hidden');
@@ -1840,6 +1842,489 @@ function downloadBytes(bytes, filename) {
   a.download = filename;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+/* ============================================================
+   CONVERT MODAL  –  SHARED
+   ============================================================ */
+const convState = {
+  activeTab: 'image',
+  imageFiles: [],
+  wordFile: null,
+  wordHtml: '',
+  convertedBytes: null,
+  convertedFilename: '',
+};
+
+const PAGE_SIZES_PT = {
+  a4:     { w: 595.28, h: 841.89 },
+  a4l:    { w: 841.89, h: 595.28 },
+  letter: { w: 612,    h: 792    },
+};
+
+function openConvertModal(tab) {
+  convState.convertedBytes = null;
+  $('conv-modal').classList.remove('hidden');
+  $('conv-download-btn').classList.add('hidden');
+  $('conv-open-btn').classList.add('hidden');
+  $('conv-progress-wrap').classList.add('hidden');
+  if (tab) switchConvTab(tab);
+}
+
+function closeConvertModal() { $('conv-modal').classList.add('hidden'); }
+
+function switchConvTab(tab) {
+  convState.activeTab = tab;
+  document.querySelectorAll('.conv-tab').forEach(t =>
+    t.classList.toggle('active', t.dataset.conv === tab));
+  $('conv-panel-image').classList.toggle('active', tab === 'image');
+  $('conv-panel-word').classList.toggle('active', tab === 'word');
+}
+
+function setConvProgress(pct, text) {
+  $('conv-progress-wrap').classList.remove('hidden');
+  $('conv-progress-bar').style.width = pct + '%';
+  $('conv-progress-txt').textContent = text;
+}
+
+document.querySelectorAll('.conv-tab').forEach(btn =>
+  btn.addEventListener('click', () => switchConvTab(btn.dataset.conv)));
+
+$('conv-close-btn').addEventListener('click', closeConvertModal);
+$('conv-backdrop').addEventListener('click',  closeConvertModal);
+$('conv-cancel-btn').addEventListener('click', closeConvertModal);
+
+$('welcome-img-btn').addEventListener('click',  () => openConvertModal('image'));
+$('welcome-word-btn').addEventListener('click', () => openConvertModal('word'));
+
+$('conv-start-btn').addEventListener('click', async () => {
+  if (convState.activeTab === 'image') await startImageConvert();
+  else await startWordConvert();
+});
+
+$('conv-download-btn').addEventListener('click', () => {
+  if (convState.convertedBytes)
+    downloadBytes(convState.convertedBytes, convState.convertedFilename);
+});
+
+$('conv-open-btn').addEventListener('click', async () => {
+  if (!convState.convertedBytes) return;
+  closeConvertModal();
+  state.originalPdfBytes = convState.convertedBytes;
+  state.filename = convState.convertedFilename;
+  await loadPDF(convState.convertedBytes);
+});
+
+/* ============================================================
+   IMAGE → PDF
+   ============================================================ */
+const imgFileInput = $('img-file-input');
+
+$('img-select-btn').addEventListener('click', () => imgFileInput.click());
+imgFileInput.addEventListener('change', e => {
+  addImageFiles(Array.from(e.target.files));
+  e.target.value = '';
+});
+
+const imgDZ = $('img-dropzone');
+imgDZ.addEventListener('click', e => { if (!e.target.closest('button')) imgFileInput.click(); });
+imgDZ.addEventListener('dragover', e => { e.preventDefault(); imgDZ.classList.add('drag-over'); });
+imgDZ.addEventListener('dragleave', () => imgDZ.classList.remove('drag-over'));
+imgDZ.addEventListener('drop', e => {
+  e.preventDefault(); imgDZ.classList.remove('drag-over');
+  addImageFiles(Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/')));
+});
+
+function addImageFiles(files) {
+  if (!files.length) return;
+  convState.imageFiles.push(...files);
+  renderImageList();
+  $('conv-download-btn').classList.add('hidden');
+  $('conv-open-btn').classList.add('hidden');
+}
+
+function renderImageList() {
+  const list  = $('img-list');
+  const files = convState.imageFiles;
+  if (!files.length) { list.classList.add('hidden'); return; }
+  list.classList.remove('hidden');
+  list.innerHTML = '';
+
+  const badge = document.createElement('div');
+  badge.className = 'img-list-count';
+  badge.textContent = `총 ${files.length}개 이미지 (드래그로 순서 변경)`;
+  list.appendChild(badge);
+
+  files.forEach((file, idx) => {
+    const thumb = document.createElement('div');
+    thumb.className = 'img-thumb';
+    thumb.draggable = true;
+
+    const img = document.createElement('img');
+    const url = URL.createObjectURL(file);
+    img.src = url;
+    img.alt = file.name;
+    img.onload = () => URL.revokeObjectURL(url);
+
+    const nameLbl = document.createElement('div');
+    nameLbl.className = 'img-thumb-name';
+    nameLbl.textContent = file.name;
+
+    const removeBtn = document.createElement('button');
+    removeBtn.className = 'img-thumb-remove';
+    removeBtn.innerHTML = '<i class="fas fa-times"></i>';
+    removeBtn.onclick = e => { e.stopPropagation(); convState.imageFiles.splice(idx,1); renderImageList(); };
+
+    thumb.append(img, nameLbl, removeBtn);
+
+    thumb.addEventListener('dragstart', () => { thumb._dragIdx = idx; });
+    thumb.addEventListener('dragover',  e => { e.preventDefault(); thumb.style.outline = '2px solid #0A84FF'; });
+    thumb.addEventListener('dragleave', () => { thumb.style.outline = ''; });
+    thumb.addEventListener('drop', e => {
+      e.preventDefault(); thumb.style.outline = '';
+      const from = thumb._dragIdx ?? idx;
+      if (from !== idx) {
+        const item = convState.imageFiles.splice(from, 1)[0];
+        convState.imageFiles.splice(idx, 0, item);
+        renderImageList();
+      }
+    });
+
+    list.appendChild(thumb);
+  });
+
+  const addBtn = document.createElement('button');
+  addBtn.className = 'img-add-btn';
+  addBtn.innerHTML = '<i class="fas fa-plus"></i><span>추가</span>';
+  addBtn.onclick = () => imgFileInput.click();
+  list.appendChild(addBtn);
+}
+
+async function startImageConvert() {
+  if (!convState.imageFiles.length) { alert('이미지 파일을 먼저 추가하세요.'); return; }
+  $('conv-start-btn').disabled = true;
+  $('conv-download-btn').classList.add('hidden');
+  $('conv-open-btn').classList.add('hidden');
+  setConvProgress(0, '변환 준비 중...');
+  try {
+    const bytes = await convertImagesToPDF(
+      convState.imageFiles,
+      { pageSize:  $('img-page-size').value,
+        margin:    parseInt($('img-margin').value),
+        fitMode:   $('img-fit').value },
+      (i, total) => setConvProgress(Math.round(i/total*95), `이미지 ${i}/${total} 처리 중...`)
+    );
+    setConvProgress(100, '변환 완료!');
+    convState.convertedBytes    = bytes;
+    convState.convertedFilename = 'converted_images.pdf';
+    $('conv-download-btn').classList.remove('hidden');
+    $('conv-open-btn').classList.remove('hidden');
+  } catch(err) {
+    console.error(err);
+    alert('변환 실패: ' + err.message);
+    $('conv-progress-wrap').classList.add('hidden');
+  } finally { $('conv-start-btn').disabled = false; }
+}
+
+async function convertImagesToPDF(files, { pageSize, margin, fitMode }, onProgress) {
+  const pdfDoc = await PDFLib.PDFDocument.create();
+
+  for (let i = 0; i < files.length; i++) {
+    const file = files[i];
+    onProgress && onProgress(i + 1, files.length);
+
+    let pdfImg;
+    try {
+      if (file.type === 'image/jpeg' || file.type === 'image/jpg') {
+        pdfImg = await pdfDoc.embedJpg(new Uint8Array(await file.arrayBuffer()));
+      } else {
+        const canvas = await imageFileToCanvas(file);
+        pdfImg = await pdfDoc.embedPng(await canvasToPNGBytes(canvas));
+      }
+    } catch(e) { console.warn('이미지 스킵:', file.name, e); continue; }
+
+    const { width: imgW, height: imgH } = pdfImg.scale(1);
+
+    let pageW, pageH;
+    if (pageSize === 'fit') {
+      pageW = imgW; pageH = imgH;
+    } else {
+      const ps = PAGE_SIZES_PT[pageSize] || PAGE_SIZES_PT.a4;
+      pageW = ps.w; pageH = ps.h;
+    }
+
+    const page = pdfDoc.addPage([pageW, pageH]);
+    const m = margin;
+    const availW = pageW - 2*m, availH = pageH - 2*m;
+    let drawW, drawH;
+
+    if (fitMode === 'fill') {
+      drawW = availW; drawH = availH;
+    } else if (fitMode === 'center') {
+      const s = Math.min(1, availW / imgW, availH / imgH);
+      drawW = imgW * s; drawH = imgH * s;
+    } else {
+      const s = Math.min(availW / imgW, availH / imgH);
+      drawW = imgW * s; drawH = imgH * s;
+    }
+
+    const drawX = (pageW - drawW) / 2;
+    const drawY = (pageH - drawH) / 2;
+    page.drawImage(pdfImg, { x: drawX, y: drawY, width: drawW, height: drawH });
+  }
+  return await pdfDoc.save();
+}
+
+function imageFileToCanvas(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = img.naturalWidth; c.height = img.naturalHeight;
+      c.getContext('2d').drawImage(img, 0, 0);
+      URL.revokeObjectURL(url);
+      resolve(c);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('이미지 로드 실패: ' + file.name)); };
+    img.src = url;
+  });
+}
+
+function canvasToPNGBytes(canvas) {
+  return new Promise(resolve =>
+    canvas.toBlob(blob => blob.arrayBuffer().then(ab => resolve(new Uint8Array(ab))), 'image/png'));
+}
+
+function dataURLToBytes(dataUrl) {
+  const b64 = dataUrl.split(',')[1];
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+/* ============================================================
+   WORD → PDF
+   ============================================================ */
+const wordFileInput = $('word-file-input');
+
+$('word-select-btn').addEventListener('click', () => wordFileInput.click());
+wordFileInput.addEventListener('change', e => {
+  if (e.target.files[0]) setWordFile(e.target.files[0]);
+  e.target.value = '';
+});
+
+const wordDZ = $('word-dropzone');
+wordDZ.addEventListener('click', e => { if (!e.target.closest('button')) wordFileInput.click(); });
+wordDZ.addEventListener('dragover', e => { e.preventDefault(); wordDZ.classList.add('drag-over'); });
+wordDZ.addEventListener('dragleave', () => wordDZ.classList.remove('drag-over'));
+wordDZ.addEventListener('drop', e => {
+  e.preventDefault(); wordDZ.classList.remove('drag-over');
+  const f = e.dataTransfer.files[0];
+  if (f && (f.name.endsWith('.docx') || f.name.endsWith('.doc'))) setWordFile(f);
+  else alert('.docx 파일만 지원합니다.');
+});
+
+$('word-remove-btn').addEventListener('click', () => {
+  convState.wordFile = null; convState.wordHtml = '';
+  $('word-file-bar').classList.add('hidden');
+  $('word-dropzone').classList.remove('hidden');
+  $('word-preview-wrap').classList.add('hidden');
+  $('conv-download-btn').classList.add('hidden');
+  $('conv-open-btn').classList.add('hidden');
+});
+
+async function setWordFile(file) {
+  convState.wordFile = file; convState.wordHtml = '';
+  $('word-fname').textContent = file.name;
+  $('word-file-bar').classList.remove('hidden');
+  $('word-dropzone').classList.add('hidden');
+  $('conv-download-btn').classList.add('hidden');
+  $('conv-open-btn').classList.add('hidden');
+
+  if (typeof mammoth === 'undefined') {
+    $('word-preview-info').textContent = '(mammoth.js 로드 중...)';
+    return;
+  }
+  try {
+    const ab = await file.arrayBuffer();
+    const result = await mammoth.convertToHtml({ arrayBuffer: ab });
+    convState.wordHtml = result.value;
+    $('word-preview-body').innerHTML = convState.wordHtml;
+    $('word-preview-wrap').classList.remove('hidden');
+    const words = ($('word-preview-body').textContent || '').trim().split(/\s+/).filter(Boolean).length;
+    $('word-preview-info').textContent = `약 ${words.toLocaleString()}단어`;
+  } catch(e) {
+    $('word-preview-wrap').classList.add('hidden');
+    console.warn('Word 미리보기 실패:', e);
+  }
+}
+
+async function startWordConvert() {
+  if (!convState.wordFile) { alert('Word 파일을 먼저 선택하세요.'); return; }
+
+  $('conv-start-btn').disabled = true;
+  $('conv-download-btn').classList.add('hidden');
+  $('conv-open-btn').classList.add('hidden');
+  setConvProgress(5, 'Word 파일 분석 중...');
+
+  try {
+    let html = convState.wordHtml;
+    if (!html) {
+      if (typeof mammoth === 'undefined') throw new Error('mammoth.js가 로드되지 않았습니다');
+      setConvProgress(15, 'HTML 변환 중...');
+      const ab = await convState.wordFile.arrayBuffer();
+      const result = await mammoth.convertToHtml({ arrayBuffer: ab });
+      html = result.value;
+    }
+
+    setConvProgress(30, '페이지 렌더링 준비 중...');
+    const opts = {
+      pageSize: $('word-page-size').value,
+      fontSize: parseInt($('word-fontsize').value),
+      margin:   parseInt($('word-margin').value),
+    };
+    const bytes = await renderHtmlToPDF(html, opts,
+      pct => setConvProgress(30 + Math.round(pct * 0.65), `렌더링 중... ${Math.round(pct)}%`));
+
+    setConvProgress(100, '변환 완료!');
+    convState.convertedBytes = bytes;
+    convState.convertedFilename = convState.wordFile.name.replace(/\.[^.]+$/, '') + '.pdf';
+    $('conv-download-btn').classList.remove('hidden');
+    $('conv-open-btn').classList.remove('hidden');
+  } catch(err) {
+    console.error(err);
+    alert('변환 실패: ' + err.message);
+    $('conv-progress-wrap').classList.add('hidden');
+  } finally { $('conv-start-btn').disabled = false; }
+}
+
+async function renderHtmlToPDF(html, { pageSize, fontSize, margin }, onProgress) {
+  const ps     = PAGE_SIZES_PT[pageSize] || PAGE_SIZES_PT.a4;
+  const PxPerPt = 96 / 72;
+  const pageW  = Math.round(ps.w * PxPerPt);
+  const pageH  = Math.round(ps.h * PxPerPt);
+  const mgPx   = Math.round(margin * PxPerPt);
+  const contW  = pageW - 2 * mgPx;
+
+  // Inject scoped styles
+  const styleEl = document.createElement('style');
+  styleEl.id = '__word_pdf_style';
+  styleEl.textContent = `
+    #word-render-area *{box-sizing:border-box;}
+    #word-render-area h1{font-size:${fontSize*1.7}pt;font-weight:bold;margin:${fontSize}pt 0 ${fontSize*0.4}pt;line-height:1.25;}
+    #word-render-area h2{font-size:${fontSize*1.35}pt;font-weight:bold;margin:${fontSize*0.8}pt 0 ${fontSize*0.3}pt;line-height:1.3;}
+    #word-render-area h3{font-size:${fontSize*1.1}pt;font-weight:bold;margin:${fontSize*0.6}pt 0 ${fontSize*0.2}pt;}
+    #word-render-area p{margin:0 0 ${fontSize*0.5}pt;}
+    #word-render-area ul,#word-render-area ol{margin:${fontSize*0.3}pt 0;padding-left:${fontSize*1.5}pt;}
+    #word-render-area li{margin:${fontSize*0.15}pt 0;}
+    #word-render-area table{border-collapse:collapse;width:100%;margin:${fontSize*0.5}pt 0;}
+    #word-render-area th,#word-render-area td{border:1px solid #aaa;padding:${fontSize*0.3}pt ${fontSize*0.4}pt;font-size:${fontSize*0.9}pt;}
+    #word-render-area strong{font-weight:bold;}
+    #word-render-area em{font-style:italic;}
+    #word-render-area img{max-width:100%;height:auto;}
+  `;
+  document.head.appendChild(styleEl);
+
+  const area = $('word-render-area');
+  area.style.cssText = `position:fixed;left:-99999px;top:0;z-index:-1;background:white;
+    width:${pageW}px;padding:${mgPx}px;box-sizing:border-box;
+    font-family:Calibri,Arial,sans-serif;font-size:${fontSize}pt;
+    line-height:1.55;color:#111;`;
+  area.innerHTML = `<div style="width:${contW}px">${html}</div>`;
+
+  // Allow layout to settle
+  await new Promise(r => setTimeout(r, 400));
+
+  const pdfDoc = await PDFLib.PDFDocument.create();
+
+  if (typeof html2canvas !== 'undefined') {
+    // Render with html2canvas (visual output)
+    const fullCanvas = await html2canvas(area, {
+      scale: 1.5, backgroundColor: 'white',
+      useCORS: true, allowTaint: true,
+      width: pageW, logging: false,
+    });
+
+    const scale      = fullCanvas.width / pageW;
+    const pageCanvasH = Math.round(pageH * scale);
+    const totalH     = fullCanvas.height;
+    let yOff = 0, idx = 0;
+    const total = Math.ceil(totalH / pageCanvasH);
+
+    while (yOff < totalH) {
+      const segH = Math.min(pageCanvasH, totalH - yOff);
+      const pc   = document.createElement('canvas');
+      pc.width = fullCanvas.width; pc.height = segH;
+      const ctx = pc.getContext('2d');
+      ctx.fillStyle = 'white'; ctx.fillRect(0, 0, pc.width, segH);
+      ctx.drawImage(fullCanvas, 0, yOff, fullCanvas.width, segH, 0, 0, fullCanvas.width, segH);
+
+      const jpgBytes  = dataURLToBytes(pc.toDataURL('image/jpeg', 0.88));
+      const pdfImg    = await pdfDoc.embedJpg(jpgBytes);
+      const phPt      = ps.h * (segH / pageCanvasH);
+      const page      = pdfDoc.addPage([ps.w, phPt]);
+      page.drawImage(pdfImg, { x:0, y:0, width:ps.w, height:phPt });
+
+      yOff += pageCanvasH; idx++;
+      onProgress && onProgress((idx / total) * 100);
+    }
+  } else {
+    // Fallback: text-only PDF
+    area.innerHTML = '';
+    styleEl.remove();
+    return await wordTextOnlyPDF(html, { pageSize, fontSize, margin });
+  }
+
+  area.innerHTML = '';
+  const se = document.getElementById('__word_pdf_style');
+  if (se) se.remove();
+
+  return await pdfDoc.save();
+}
+
+async function wordTextOnlyPDF(html, { pageSize, fontSize, margin }) {
+  const ps   = PAGE_SIZES_PT[pageSize] || PAGE_SIZES_PT.a4;
+  const pdfDoc = await PDFLib.PDFDocument.create();
+  const font   = await pdfDoc.embedFont(PDFLib.StandardFonts.Helvetica);
+  const lineH  = fontSize * 1.45;
+  const usableW = ps.w - 2*margin, usableH = ps.h - 2*margin;
+
+  const tmp = document.createElement('div');
+  tmp.innerHTML = html;
+  const rawText = (tmp.textContent || '').replace(/\r/g, '');
+  const paragraphs = rawText.split('\n').map(l => l.trim()).filter(Boolean);
+
+  let page = pdfDoc.addPage([ps.w, ps.h]);
+  let y    = ps.h - margin - fontSize;
+
+  const newPage = () => {
+    page = pdfDoc.addPage([ps.w, ps.h]);
+    y    = ps.h - margin - fontSize;
+  };
+
+  for (const para of paragraphs) {
+    const words = para.split(' ');
+    let line = '';
+    for (const word of words) {
+      const test = line ? line + ' ' + word : word;
+      if (font.widthOfTextAtSize(test, fontSize) > usableW && line) {
+        page.drawText(line, { x:margin, y, font, size:fontSize, color:PDFLib.rgb(0,0,0) });
+        y -= lineH;
+        if (y < margin + lineH) newPage();
+        line = word;
+      } else { line = test; }
+    }
+    if (line) {
+      page.drawText(line, { x:margin, y, font, size:fontSize, color:PDFLib.rgb(0,0,0) });
+      y -= lineH;
+      if (y < margin + lineH) newPage();
+    }
+    y -= lineH * 0.4;
+    if (y < margin + lineH) newPage();
+  }
+  return await pdfDoc.save();
 }
 
 /* ============================================================
