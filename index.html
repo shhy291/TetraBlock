@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TetraBlock PDF 편집기</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+<div id="app">
+
+    <!-- ===== 환영 화면 ===== -->
+    <div id="welcome-screen" class="welcome-screen">
+        <div class="welcome-drop-zone" id="drop-zone">
+            <div class="welcome-content">
+                <div class="welcome-icon">
+                    <svg viewBox="0 0 80 100" width="80" height="100">
+                        <rect width="80" height="100" rx="8" fill="#E8340A"/>
+                        <rect x="14" y="28" width="52" height="7" rx="3" fill="white" opacity="0.95"/>
+                        <rect x="14" y="42" width="52" height="7" rx="3" fill="white" opacity="0.85"/>
+                        <rect x="14" y="56" width="36" height="7" rx="3" fill="white" opacity="0.75"/>
+                        <text x="40" y="82" text-anchor="middle" fill="white" font-size="13" font-weight="bold" font-family="Arial,sans-serif">PDF</text>
+                    </svg>
+                </div>
+                <h1>TetraBlock PDF 편집기</h1>
+                <p class="welcome-subtitle">PDF 보기, 주석, 편집 &amp; 저장을 한 곳에서</p>
+                <div class="welcome-actions">
+                    <button class="btn-primary btn-large" id="welcome-open-btn">
+                        <i class="fas fa-folder-open"></i> PDF 파일 열기
+                    </button>
+                </div>
+                <div class="drag-hint">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    또는 PDF 파일을 여기에 드래그 &amp; 드롭하세요
+                </div>
+                <div class="feature-list">
+                    <div class="feature-item"><i class="fas fa-eye"></i> PDF 보기</div>
+                    <div class="feature-item"><i class="fas fa-highlighter"></i> 형광펜·밑줄</div>
+                    <div class="feature-item"><i class="fas fa-shapes"></i> 도형·화살표</div>
+                    <div class="feature-item"><i class="fas fa-pen"></i> 자유 그리기</div>
+                    <div class="feature-item"><i class="fas fa-font"></i> 텍스트 추가</div>
+                    <div class="feature-item"><i class="fas fa-sticky-note"></i> 메모 노트</div>
+                    <div class="feature-item"><i class="fas fa-search"></i> 텍스트 검색</div>
+                    <div class="feature-item"><i class="fas fa-save"></i> PDF 저장</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 메인 편집기 ===== -->
+    <div id="editor" class="editor hidden">
+
+        <!-- 메뉴바 -->
+        <div id="menu-bar" class="menu-bar">
+            <div class="menu-logo">
+                <svg viewBox="0 0 28 34" width="22" height="26">
+                    <rect width="28" height="34" rx="3" fill="#E8340A"/>
+                    <text x="14" y="21" text-anchor="middle" fill="white" font-size="9" font-weight="bold" font-family="Arial">PDF</text>
+                </svg>
+                <span class="app-name">TetraBlock PDF</span>
+            </div>
+            <div class="menu-nav">
+                <div class="menu-item" tabindex="0">
+                    파일
+                    <div class="dropdown">
+                        <div class="dd-item" data-action="open"><i class="fas fa-folder-open"></i> 열기 <kbd>Ctrl+O</kbd></div>
+                        <div class="dd-item" data-action="save"><i class="fas fa-save"></i> 저장 <kbd>Ctrl+S</kbd></div>
+                        <div class="dd-item" data-action="save-as"><i class="fas fa-file-export"></i> 다른 이름으로 저장</div>
+                        <div class="dd-sep"></div>
+                        <div class="dd-item" data-action="print"><i class="fas fa-print"></i> 인쇄 <kbd>Ctrl+P</kbd></div>
+                        <div class="dd-sep"></div>
+                        <div class="dd-item" data-action="close-file"><i class="fas fa-times-circle"></i> 닫기</div>
+                    </div>
+                </div>
+                <div class="menu-item" tabindex="0">
+                    편집
+                    <div class="dropdown">
+                        <div class="dd-item" data-action="undo"><i class="fas fa-undo"></i> 실행 취소 <kbd>Ctrl+Z</kbd></div>
+                        <div class="dd-item" data-action="redo"><i class="fas fa-redo"></i> 다시 실행 <kbd>Ctrl+Y</kbd></div>
+                        <div class="dd-sep"></div>
+                        <div class="dd-item" data-action="delete-selected"><i class="fas fa-trash"></i> 선택 삭제 <kbd>Del</kbd></div>
+                        <div class="dd-sep"></div>
+                        <div class="dd-item" data-action="find"><i class="fas fa-search"></i> 찾기 <kbd>Ctrl+F</kbd></div>
+                    </div>
+                </div>
+                <div class="menu-item" tabindex="0">
+                    보기
+                    <div class="dropdown">
+                        <div class="dd-item" data-action="zoom-in"><i class="fas fa-search-plus"></i> 확대 <kbd>Ctrl++</kbd></div>
+                        <div class="dd-item" data-action="zoom-out"><i class="fas fa-search-minus"></i> 축소 <kbd>Ctrl+-</kbd></div>
+                        <div class="dd-item" data-action="fit-page"><i class="fas fa-compress-alt"></i> 페이지 맞춤 <kbd>Ctrl+0</kbd></div>
+                        <div class="dd-item" data-action="fit-width"><i class="fas fa-arrows-alt-h"></i> 너비 맞춤</div>
+                        <div class="dd-sep"></div>
+                        <div class="dd-item" data-action="rotate-cw"><i class="fas fa-redo"></i> 시계방향 90° 회전</div>
+                        <div class="dd-item" data-action="rotate-ccw"><i class="fas fa-undo"></i> 반시계방향 90° 회전</div>
+                        <div class="dd-sep"></div>
+                        <div class="dd-item" data-action="toggle-panel"><i class="fas fa-columns"></i> 사이드 패널 토글</div>
+                    </div>
+                </div>
+                <div class="menu-item" tabindex="0">
+                    도구
+                    <div class="dropdown">
+                        <div class="dd-item" data-action="tool-hand"><i class="fas fa-hand-paper"></i> 손 도구 <kbd>H</kbd></div>
+                        <div class="dd-item" data-action="tool-select"><i class="fas fa-mouse-pointer"></i> 선택 도구 <kbd>V</kbd></div>
+                        <div class="dd-sep"></div>
+                        <div class="dd-item" data-action="tool-highlight"><i class="fas fa-highlighter"></i> 형광펜 <kbd>U</kbd></div>
+                        <div class="dd-item" data-action="tool-underline"><i class="fas fa-underline"></i> 밑줄 <kbd>I</kbd></div>
+                        <div class="dd-item" data-action="tool-strikethrough"><i class="fas fa-strikethrough"></i> 취소선 <kbd>K</kbd></div>
+                        <div class="dd-sep"></div>
+                        <div class="dd-item" data-action="tool-text"><i class="fas fa-font"></i> 텍스트 <kbd>T</kbd></div>
+                        <div class="dd-item" data-action="tool-note"><i class="fas fa-sticky-note"></i> 메모 <kbd>N</kbd></div>
+                        <div class="dd-sep"></div>
+                        <div class="dd-item" data-action="tool-rect"><i class="far fa-square"></i> 사각형 <kbd>R</kbd></div>
+                        <div class="dd-item" data-action="tool-circle"><i class="far fa-circle"></i> 원 <kbd>C</kbd></div>
+                        <div class="dd-item" data-action="tool-arrow"><i class="fas fa-long-arrow-alt-right"></i> 화살표 <kbd>A</kbd></div>
+                        <div class="dd-item" data-action="tool-line"><i class="fas fa-slash"></i> 선 <kbd>L</kbd></div>
+                        <div class="dd-sep"></div>
+                        <div class="dd-item" data-action="tool-draw"><i class="fas fa-pen"></i> 자유 그리기 <kbd>D</kbd></div>
+                        <div class="dd-item" data-action="tool-eraser"><i class="fas fa-eraser"></i> 지우개 <kbd>E</kbd></div>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-actions">
+                <button class="menu-icon-btn" id="hdr-open-btn" title="열기"><i class="fas fa-folder-open"></i></button>
+                <button class="menu-icon-btn" id="hdr-save-btn" title="저장 (Ctrl+S)"><i class="fas fa-save"></i></button>
+                <button class="menu-icon-btn" id="hdr-print-btn" title="인쇄 (Ctrl+P)"><i class="fas fa-print"></i></button>
+            </div>
+        </div>
+
+        <!-- 메인 툴바 -->
+        <div id="main-toolbar" class="main-toolbar">
+            <!-- 파일명 표시 -->
+            <div class="tb-filename" id="tb-filename">파일을 여세요</div>
+
+            <div class="tb-sep"></div>
+
+            <!-- 내비게이션 -->
+            <div class="tb-group">
+                <button class="tb-btn" id="prev-btn" title="이전 페이지 (←)"><i class="fas fa-chevron-left"></i></button>
+                <div class="page-nav">
+                    <input type="number" id="page-num-input" value="1" min="1">
+                    <span id="total-pages-label">/ 1</span>
+                </div>
+                <button class="tb-btn" id="next-btn" title="다음 페이지 (→)"><i class="fas fa-chevron-right"></i></button>
+            </div>
+
+            <div class="tb-sep"></div>
+
+            <!-- 확대/축소 -->
+            <div class="tb-group">
+                <button class="tb-btn" id="zoom-out-btn" title="축소 (Ctrl+-)"><i class="fas fa-search-minus"></i></button>
+                <select id="zoom-select" title="확대 비율">
+                    <option value="0.5">50%</option>
+                    <option value="0.75">75%</option>
+                    <option value="1.0" selected>100%</option>
+                    <option value="1.25">125%</option>
+                    <option value="1.5">150%</option>
+                    <option value="2.0">200%</option>
+                    <option value="3.0">300%</option>
+                    <option value="fit-page">페이지 맞춤</option>
+                    <option value="fit-width">너비 맞춤</option>
+                </select>
+                <button class="tb-btn" id="zoom-in-btn" title="확대 (Ctrl++)"><i class="fas fa-search-plus"></i></button>
+            </div>
+
+            <div class="tb-sep"></div>
+
+            <!-- 회전 -->
+            <div class="tb-group">
+                <button class="tb-btn" id="rotate-ccw-btn" title="반시계방향 90° 회전"><i class="fas fa-undo"></i></button>
+                <button class="tb-btn" id="rotate-cw-btn" title="시계방향 90° 회전"><i class="fas fa-redo"></i></button>
+            </div>
+
+            <div class="tb-sep"></div>
+
+            <!-- 기본 도구 -->
+            <div class="tb-group tb-tools">
+                <button class="tb-btn tool-btn active" data-tool="hand" title="손 도구 - 드래그로 스크롤 (H)"><i class="fas fa-hand-paper"></i></button>
+                <button class="tb-btn tool-btn" data-tool="select" title="선택 도구 - 주석 선택·이동 (V)"><i class="fas fa-mouse-pointer"></i></button>
+            </div>
+
+            <div class="tb-sep"></div>
+
+            <!-- 마킹 도구 -->
+            <div class="tb-group tb-tools">
+                <button class="tb-btn tool-btn" data-tool="highlight" title="형광펜 - 드래그로 강조 (U)"><i class="fas fa-highlighter"></i></button>
+                <button class="tb-btn tool-btn" data-tool="underline" title="밑줄 - 드래그로 밑줄 (I)"><i class="fas fa-underline"></i></button>
+                <button class="tb-btn tool-btn" data-tool="strikethrough" title="취소선 - 드래그로 취소선 (K)"><i class="fas fa-strikethrough"></i></button>
+            </div>
+
+            <div class="tb-sep"></div>
+
+            <!-- 텍스트/메모 -->
+            <div class="tb-group tb-tools">
+                <button class="tb-btn tool-btn" data-tool="text" title="텍스트 추가 - 클릭 후 입력 (T)"><i class="fas fa-font"></i></button>
+                <button class="tb-btn tool-btn" data-tool="note" title="메모 추가 - 클릭으로 메모 (N)"><i class="fas fa-sticky-note"></i></button>
+            </div>
+
+            <div class="tb-sep"></div>
+
+            <!-- 도형 도구 -->
+            <div class="tb-group tb-tools">
+                <button class="tb-btn tool-btn" data-tool="rect" title="사각형 (R)"><i class="far fa-square"></i></button>
+                <button class="tb-btn tool-btn" data-tool="circle" title="타원 (C)"><i class="far fa-circle"></i></button>
+                <button class="tb-btn tool-btn" data-tool="arrow" title="화살표 (A)"><i class="fas fa-long-arrow-alt-right"></i></button>
+                <button class="tb-btn tool-btn" data-tool="line" title="선 (L)"><i class="fas fa-minus"></i></button>
+            </div>
+
+            <div class="tb-sep"></div>
+
+            <!-- 그리기 도구 -->
+            <div class="tb-group tb-tools">
+                <button class="tb-btn tool-btn" data-tool="draw" title="자유 그리기 - 드래그로 그리기 (D)"><i class="fas fa-pen"></i></button>
+                <button class="tb-btn tool-btn" data-tool="eraser" title="지우개 - 클릭으로 삭제 (E)"><i class="fas fa-eraser"></i></button>
+            </div>
+
+            <div class="tb-sep"></div>
+
+            <!-- 속성 -->
+            <div class="tb-group tb-props">
+                <label class="prop-label" title="색상">
+                    <div class="color-box" id="color-box"></div>
+                    <input type="color" id="tool-color" value="#FF0000">
+                </label>
+                <label class="prop-label" title="불투명도">
+                    <span class="prop-name">투명</span>
+                    <input type="range" id="tool-opacity" min="10" max="100" step="5" value="60">
+                </label>
+                <label class="prop-label" title="선 두께">
+                    <span class="prop-name">두께</span>
+                    <input type="range" id="tool-linewidth" min="1" max="20" step="1" value="2">
+                </label>
+                <label class="prop-label" title="글자 크기">
+                    <span class="prop-name">크기</span>
+                    <select id="tool-fontsize">
+                        <option value="10">10</option>
+                        <option value="12">12</option>
+                        <option value="14">14</option>
+                        <option value="16" selected>16</option>
+                        <option value="18">18</option>
+                        <option value="20">20</option>
+                        <option value="24">24</option>
+                        <option value="28">28</option>
+                        <option value="32">32</option>
+                        <option value="36">36</option>
+                        <option value="48">48</option>
+                    </select>
+                </label>
+            </div>
+
+            <div class="tb-sep"></div>
+
+            <!-- 히스토리 -->
+            <div class="tb-group">
+                <button class="tb-btn" id="undo-btn" title="실행 취소 (Ctrl+Z)"><i class="fas fa-undo"></i></button>
+                <button class="tb-btn" id="redo-btn" title="다시 실행 (Ctrl+Y)"><i class="fas fa-redo"></i></button>
+            </div>
+
+            <div class="tb-sep"></div>
+
+            <!-- 검색 -->
+            <div class="tb-group">
+                <button class="tb-btn" id="search-toggle-btn" title="찾기 (Ctrl+F)"><i class="fas fa-search"></i></button>
+            </div>
+
+            <div style="flex:1;"></div>
+
+            <!-- 저장 버튼 -->
+            <div class="tb-group">
+                <button class="tb-btn tb-btn-accent" id="save-btn" title="PDF 저장 (Ctrl+S)">
+                    <i class="fas fa-download"></i> 저장
+                </button>
+            </div>
+        </div>
+
+        <!-- 검색 바 -->
+        <div id="search-bar" class="search-bar hidden">
+            <input type="text" id="search-input" placeholder="검색어를 입력하세요...">
+            <button class="sb-btn" id="search-prev-btn" title="이전 결과"><i class="fas fa-chevron-up"></i></button>
+            <button class="sb-btn" id="search-next-btn" title="다음 결과"><i class="fas fa-chevron-down"></i></button>
+            <span id="search-info">결과 없음</span>
+            <label class="sb-opt"><input type="checkbox" id="search-case"> 대소문자</label>
+            <label class="sb-opt"><input type="checkbox" id="search-whole"> 전체 단어</label>
+            <button class="sb-btn sb-close" id="search-close-btn"><i class="fas fa-times"></i></button>
+        </div>
+
+        <!-- 콘텐츠 영역 -->
+        <div id="content-area" class="content-area">
+
+            <!-- 사이드 패널 -->
+            <div id="side-panel" class="side-panel">
+                <div class="panel-tabs">
+                    <button class="panel-tab active" data-tab="thumbnails" title="페이지 미리보기">
+                        <i class="fas fa-th-large"></i>
+                        <span>페이지</span>
+                    </button>
+                    <button class="panel-tab" data-tab="bookmarks" title="책갈피">
+                        <i class="fas fa-bookmark"></i>
+                        <span>책갈피</span>
+                    </button>
+                    <button class="panel-tab" data-tab="annotations" title="주석 목록">
+                        <i class="fas fa-comment-dots"></i>
+                        <span>주석</span>
+                    </button>
+                </div>
+                <div id="panel-content-thumbnails" class="panel-content active">
+                    <div id="thumbnails-container" class="thumbnails-container"></div>
+                </div>
+                <div id="panel-content-bookmarks" class="panel-content">
+                    <div id="bookmarks-container" class="bookmarks-container">
+                        <p class="empty-panel">책갈피가 없습니다</p>
+                    </div>
+                </div>
+                <div id="panel-content-annotations" class="panel-content">
+                    <div id="annotations-list" class="annotations-list">
+                        <p class="empty-panel">주석이 없습니다</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 패널 리사이저 -->
+            <div id="panel-resizer" class="panel-resizer">
+                <button id="toggle-panel-btn" class="panel-collapse-btn" title="패널 숨기기">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+            </div>
+
+            <!-- PDF 뷰어 -->
+            <div id="viewer-container" class="viewer-container">
+                <div id="pages-wrapper" class="pages-wrapper"></div>
+            </div>
+        </div>
+
+        <!-- 상태 표시줄 -->
+        <div id="status-bar" class="status-bar">
+            <span id="status-file" class="status-item">파일 없음</span>
+            <span class="status-sep">|</span>
+            <span id="status-page" class="status-item">페이지: 1 / 1</span>
+            <span class="status-sep">|</span>
+            <span id="status-zoom" class="status-item">100%</span>
+            <span class="status-sep">|</span>
+            <span id="status-tool" class="status-item">손 도구</span>
+            <div style="flex:1;"></div>
+            <span id="status-ann-count" class="status-item">주석: 0개</span>
+        </div>
+    </div>
+
+    <!-- 메모 팝업 -->
+    <div id="note-popup" class="note-popup hidden">
+        <div class="np-header">
+            <i class="fas fa-sticky-note" style="color:#FFD700;"></i>
+            <span>메모</span>
+            <div style="flex:1;"></div>
+            <button class="np-close" id="note-close-btn"><i class="fas fa-times"></i></button>
+        </div>
+        <textarea id="note-textarea" class="np-textarea" placeholder="메모를 입력하세요..."></textarea>
+        <div class="np-footer">
+            <button class="btn-small btn-primary" id="note-save-btn">저장</button>
+            <button class="btn-small btn-danger" id="note-delete-btn">삭제</button>
+        </div>
+    </div>
+
+    <!-- 텍스트 입력 오버레이 -->
+    <div id="text-overlay" class="text-overlay hidden">
+        <textarea id="text-input" placeholder="텍스트를 입력 후 Enter 또는 다른 곳 클릭..."></textarea>
+    </div>
+
+    <!-- 우클릭 컨텍스트 메뉴 -->
+    <div id="ctx-menu" class="ctx-menu hidden">
+        <div class="ctx-item" data-action="highlight-here"><i class="fas fa-highlighter"></i> 형광펜</div>
+        <div class="ctx-item" data-action="underline-here"><i class="fas fa-underline"></i> 밑줄</div>
+        <div class="ctx-item" data-action="note-here"><i class="fas fa-sticky-note"></i> 메모 추가</div>
+        <div class="ctx-sep"></div>
+        <div class="ctx-item" data-action="delete-ann"><i class="fas fa-trash"></i> 주석 삭제</div>
+        <div class="ctx-sep"></div>
+        <div class="ctx-item" data-action="rotate-page-cw"><i class="fas fa-redo"></i> 페이지 시계방향 회전</div>
+        <div class="ctx-item" data-action="delete-page"><i class="fas fa-file-times"></i> 페이지 삭제</div>
+    </div>
+
+    <!-- 파일 입력 -->
+    <input type="file" id="file-input" accept=".pdf" style="display:none;">
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
