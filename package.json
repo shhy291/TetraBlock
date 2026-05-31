@@ -1,0 +1,13 @@
+{
+  "name": "tetrablock-pdf-editor",
+  "version": "1.0.0",
+  "description": "TetraBlock PDF 편집기 - 브라우저 기반 완전한 PDF 편집기",
+  "private": true,
+  "scripts": {
+    "start": "npx serve . --listen 3000 --no-clipboard",
+    "dev":   "npx serve . --listen 3000 --no-clipboard",
+    "preview": "npx serve . --listen 8080"
+  },
+  "keywords": ["pdf", "editor", "annotate", "convert"],
+  "engines": { "node": ">=16" }
+}

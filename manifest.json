@@ -1,0 +1,20 @@
+{
+  "name": "TetraBlock PDF 편집기",
+  "short_name": "PDF 편집기",
+  "description": "PDF 보기·주석·편집·변환을 브라우저에서 무료로",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1c1c1e",
+  "theme_color": "#E8340A",
+  "orientation": "any",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='24' fill='%23E8340A'/><rect x='36' y='64' width='120' height='18' rx='9' fill='white' opacity='.95'/><rect x='36' y='96' width='120' height='18' rx='9' fill='white' opacity='.85'/><rect x='36' y='128' width='80' height='18' rx='9' fill='white' opacity='.75'/></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["productivity", "utilities"]
+}
