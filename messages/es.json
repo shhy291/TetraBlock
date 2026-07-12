@@ -1,0 +1,100 @@
+{
+  "app": {
+    "title": "TetraStack",
+    "tagline": "Apilado de bloques neón. Pura habilidad."
+  },
+  "header": {
+    "leaderboard": "Clasificación",
+    "settings": "Ajustes",
+    "login": "Iniciar sesión",
+    "register": "Registrarse",
+    "logout": "Cerrar sesión",
+    "language": "Idioma"
+  },
+  "menu": {
+    "title": "Elige un modo",
+    "guestNotice": "Estás jugando como invitado. ¡Inicia sesión para guardar tus puntuaciones y unirte a la clasificación mundial!",
+    "play": "Jugar",
+    "modes": {
+      "lines40": { "name": "40 Líneas", "desc": "Limpia 40 líneas lo más rápido posible. Pura velocidad." },
+      "blitz": { "name": "Blitz", "desc": "Consigue la mayor puntuación posible en 2 minutos." },
+      "marathon": { "name": "Maratón", "desc": "Sobrevive a 15 niveles de velocidad creciente." },
+      "zen": { "name": "Zen", "desc": "Apilado infinito y relajado. Sin presión, sin fin de partida." }
+    }
+  },
+  "game": {
+    "score": "Puntos",
+    "lines": "Líneas",
+    "level": "Nivel",
+    "time": "Tiempo",
+    "hold": "Reserva",
+    "next": "Siguiente",
+    "paused": "Pausado",
+    "resume": "Continuar",
+    "restart": "Reiniciar",
+    "quit": "Salir",
+    "pause": "Pausa"
+  },
+  "gameOver": {
+    "title": "Fin de la partida",
+    "cleared": "¡Completado!",
+    "score": "Puntos",
+    "lines": "Líneas",
+    "time": "Tiempo",
+    "guestPrompt": "¡Crea una cuenta para guardar tus puntuaciones y unirte a la clasificación mundial!",
+    "register": "Regístrate gratis",
+    "login": "Iniciar sesión",
+    "saving": "Guardando tu puntuación…",
+    "saved": "¡Puntuación guardada en la clasificación mundial!",
+    "saveError": "No se pudo guardar la puntuación. Inténtalo de nuevo.",
+    "playAgain": "Jugar de nuevo",
+    "backToMenu": "Volver al menú"
+  },
+  "auth": {
+    "loginTitle": "Iniciar sesión",
+    "registerTitle": "Crea tu cuenta",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "username": "Nombre de usuario",
+    "loginBtn": "Iniciar sesión",
+    "registerBtn": "Registrarse",
+    "switchToRegister": "¿No tienes cuenta? Regístrate",
+    "switchToLogin": "¿Ya tienes cuenta? Inicia sesión",
+    "checkEmail": "¡Revisa tu bandeja de entrada para confirmar tu correo!",
+    "error": "Algo salió mal. Inténtalo de nuevo.",
+    "notConfigured": "Supabase no está configurado. Añade tus claves a .env.local."
+  },
+  "leaderboard": {
+    "title": "Clasificación mundial",
+    "rank": "#",
+    "player": "Jugador",
+    "score": "Puntos",
+    "time": "Tiempo",
+    "lines": "Líneas",
+    "empty": "Aún no hay récords. ¡Sé el primero!",
+    "notConfigured": "La clasificación requiere configurar Supabase."
+  },
+  "settings": {
+    "title": "Ajustes",
+    "das": "DAS (retardo de auto-desplazamiento)",
+    "arr": "ARR (velocidad de repetición)",
+    "ms": "ms",
+    "close": "Cerrar"
+  },
+  "controls": {
+    "title": "Controles",
+    "move": "Mover",
+    "softDrop": "Caída suave",
+    "hardDrop": "Caída instantánea",
+    "rotate": "Rotar",
+    "hold": "Reservar",
+    "pause": "Pausa",
+    "touchTitle": "Controles táctiles",
+    "touchMove": "Desliza a izquierda / derecha para mover",
+    "touchSoft": "Desliza hacia abajo para caída suave",
+    "touchHard": "Doble toque para caída instantánea"
+  },
+  "ads": {
+    "placeholder": "Publicidad"
+  }
+}

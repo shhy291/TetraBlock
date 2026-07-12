@@ -1,0 +1,100 @@
+{
+  "app": {
+    "title": "TetraStack",
+    "tagline": "Neon block stacking. Pure skill."
+  },
+  "header": {
+    "leaderboard": "Leaderboard",
+    "settings": "Settings",
+    "login": "Log in",
+    "register": "Sign up",
+    "logout": "Log out",
+    "language": "Language"
+  },
+  "menu": {
+    "title": "Select a mode",
+    "guestNotice": "You are playing as a guest. Log in to save your scores and join the global leaderboard!",
+    "play": "Play",
+    "modes": {
+      "lines40": { "name": "40 Lines", "desc": "Clear 40 lines as fast as you can. Pure speed." },
+      "blitz": { "name": "Blitz", "desc": "Score as many points as possible in 2 minutes." },
+      "marathon": { "name": "Marathon", "desc": "Survive 15 levels of ever-increasing speed." },
+      "zen": { "name": "Zen", "desc": "Relaxed endless stacking. No pressure, no game over." }
+    }
+  },
+  "game": {
+    "score": "Score",
+    "lines": "Lines",
+    "level": "Level",
+    "time": "Time",
+    "hold": "Hold",
+    "next": "Next",
+    "paused": "Paused",
+    "resume": "Resume",
+    "restart": "Restart",
+    "quit": "Quit",
+    "pause": "Pause"
+  },
+  "gameOver": {
+    "title": "Game Over",
+    "cleared": "Finished!",
+    "score": "Score",
+    "lines": "Lines",
+    "time": "Time",
+    "guestPrompt": "Create an account to save your scores and join the global leaderboard!",
+    "register": "Sign up free",
+    "login": "Log in",
+    "saving": "Saving your score…",
+    "saved": "Score saved to the global leaderboard!",
+    "saveError": "Could not save your score. Please try again.",
+    "playAgain": "Play again",
+    "backToMenu": "Back to menu"
+  },
+  "auth": {
+    "loginTitle": "Log in",
+    "registerTitle": "Create your account",
+    "email": "Email",
+    "password": "Password",
+    "username": "Username",
+    "loginBtn": "Log in",
+    "registerBtn": "Sign up",
+    "switchToRegister": "No account yet? Sign up",
+    "switchToLogin": "Already have an account? Log in",
+    "checkEmail": "Check your inbox to confirm your email address!",
+    "error": "Something went wrong. Please try again.",
+    "notConfigured": "Supabase is not configured. Add your keys to .env.local."
+  },
+  "leaderboard": {
+    "title": "Global Leaderboard",
+    "rank": "#",
+    "player": "Player",
+    "score": "Score",
+    "time": "Time",
+    "lines": "Lines",
+    "empty": "No records yet. Be the first!",
+    "notConfigured": "The leaderboard requires a Supabase configuration."
+  },
+  "settings": {
+    "title": "Settings",
+    "das": "DAS (Delayed Auto Shift)",
+    "arr": "ARR (Auto Repeat Rate)",
+    "ms": "ms",
+    "close": "Close"
+  },
+  "controls": {
+    "title": "Controls",
+    "move": "Move",
+    "softDrop": "Soft drop",
+    "hardDrop": "Hard drop",
+    "rotate": "Rotate",
+    "hold": "Hold",
+    "pause": "Pause",
+    "touchTitle": "Touch controls",
+    "touchMove": "Swipe left / right to move",
+    "touchSoft": "Swipe down for soft drop",
+    "touchHard": "Double tap for hard drop"
+  },
+  "ads": {
+    "placeholder": "Advertisement"
+  }
+}

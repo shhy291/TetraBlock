@@ -1,0 +1,71 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ===== 전역 네온 사이버펑크 테마 ===== */
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  height: 100%;
+  /* 모바일에서 가로 스크롤을 원천 차단한다 */
+  overflow-x: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  @apply bg-surface text-slate-200 antialiased;
+  /* 은은한 네온 그라데이션 배경 */
+  background-image:
+    radial-gradient(ellipse 80% 50% at 20% -10%, rgba(0, 229, 255, 0.08), transparent),
+    radial-gradient(ellipse 60% 50% at 90% 110%, rgba(255, 45, 149, 0.08), transparent);
+  background-attachment: fixed;
+}
+
+/* 게임 플레이 중 모바일 브라우저의 당겨서 새로고침/더블탭 확대를 방지한다 */
+.touch-game-area {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* 네온 텍스트 효과 */
+.neon-text {
+  text-shadow:
+    0 0 8px rgba(0, 229, 255, 0.8),
+    0 0 24px rgba(0, 229, 255, 0.4);
+}
+
+.neon-text-magenta {
+  text-shadow:
+    0 0 8px rgba(255, 45, 149, 0.8),
+    0 0 24px rgba(255, 45, 149, 0.4);
+}
+
+/* 커스텀 스크롤바 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #12121f;
+}
+::-webkit-scrollbar-thumb {
+  background: #2a2a45;
+  border-radius: 4px;
+}
+
+/* 레인지 슬라이더 (설정 모달용) */
+input[type='range'] {
+  @apply h-2 w-full cursor-pointer appearance-none rounded-full bg-surface-lighter;
+}
+input[type='range']::-webkit-slider-thumb {
+  @apply h-4 w-4 appearance-none rounded-full bg-neon-cyan shadow-neon-cyan;
+}
+input[type='range']::-moz-range-thumb {
+  @apply h-4 w-4 rounded-full border-0 bg-neon-cyan shadow-neon-cyan;
+}

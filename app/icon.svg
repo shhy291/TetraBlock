@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- TetraStack 파비콘: 네온 시안 블록 스택 -->
+  <rect width="64" height="64" rx="12" fill="#0a0a14"/>
+  <g>
+    <rect x="10" y="36" width="16" height="16" rx="3" fill="#00e5ff"/>
+    <rect x="28" y="36" width="16" height="16" rx="3" fill="#b967ff"/>
+    <rect x="46" y="36" width="8" height="16" rx="3" fill="#ff2d95"/>
+    <rect x="19" y="18" width="16" height="16" rx="3" fill="#00ff9d"/>
+    <rect x="37" y="18" width="16" height="16" rx="3" fill="#ffd93d"/>
+  </g>
+</svg>

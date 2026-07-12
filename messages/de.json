@@ -1,0 +1,100 @@
+{
+  "app": {
+    "title": "TetraStack",
+    "tagline": "Neon-Blockstapeln. Reines Können."
+  },
+  "header": {
+    "leaderboard": "Bestenliste",
+    "settings": "Einstellungen",
+    "login": "Anmelden",
+    "register": "Registrieren",
+    "logout": "Abmelden",
+    "language": "Sprache"
+  },
+  "menu": {
+    "title": "Modus wählen",
+    "guestNotice": "Du spielst als Gast. Melde dich an, um deine Punkte zu speichern und der globalen Bestenliste beizutreten!",
+    "play": "Spielen",
+    "modes": {
+      "lines40": { "name": "40 Zeilen", "desc": "Räume 40 Zeilen so schnell wie möglich ab. Pure Geschwindigkeit." },
+      "blitz": { "name": "Blitz", "desc": "Erziele in 2 Minuten so viele Punkte wie möglich." },
+      "marathon": { "name": "Marathon", "desc": "Überlebe 15 Level mit stetig steigendem Tempo." },
+      "zen": { "name": "Zen", "desc": "Entspanntes, endloses Stapeln. Kein Druck, kein Game Over." }
+    }
+  },
+  "game": {
+    "score": "Punkte",
+    "lines": "Zeilen",
+    "level": "Level",
+    "time": "Zeit",
+    "hold": "Halten",
+    "next": "Nächste",
+    "paused": "Pausiert",
+    "resume": "Fortsetzen",
+    "restart": "Neustart",
+    "quit": "Beenden",
+    "pause": "Pause"
+  },
+  "gameOver": {
+    "title": "Game Over",
+    "cleared": "Geschafft!",
+    "score": "Punkte",
+    "lines": "Zeilen",
+    "time": "Zeit",
+    "guestPrompt": "Erstelle ein Konto, um deine Punkte zu speichern und der globalen Bestenliste beizutreten!",
+    "register": "Kostenlos registrieren",
+    "login": "Anmelden",
+    "saving": "Punktzahl wird gespeichert…",
+    "saved": "Punktzahl in der globalen Bestenliste gespeichert!",
+    "saveError": "Punktzahl konnte nicht gespeichert werden. Bitte erneut versuchen.",
+    "playAgain": "Nochmal spielen",
+    "backToMenu": "Zurück zum Menü"
+  },
+  "auth": {
+    "loginTitle": "Anmelden",
+    "registerTitle": "Konto erstellen",
+    "email": "E-Mail",
+    "password": "Passwort",
+    "username": "Benutzername",
+    "loginBtn": "Anmelden",
+    "registerBtn": "Registrieren",
+    "switchToRegister": "Noch kein Konto? Registrieren",
+    "switchToLogin": "Bereits ein Konto? Anmelden",
+    "checkEmail": "Bitte bestätige deine E-Mail-Adresse über den Link in deinem Postfach!",
+    "error": "Etwas ist schiefgelaufen. Bitte erneut versuchen.",
+    "notConfigured": "Supabase ist nicht konfiguriert. Füge deine Schlüssel zu .env.local hinzu."
+  },
+  "leaderboard": {
+    "title": "Globale Bestenliste",
+    "rank": "#",
+    "player": "Spieler",
+    "score": "Punkte",
+    "time": "Zeit",
+    "lines": "Zeilen",
+    "empty": "Noch keine Einträge. Sei der Erste!",
+    "notConfigured": "Die Bestenliste erfordert eine Supabase-Konfiguration."
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "das": "DAS (Verzögerung der Auto-Verschiebung)",
+    "arr": "ARR (Auto-Wiederholrate)",
+    "ms": "ms",
+    "close": "Schließen"
+  },
+  "controls": {
+    "title": "Steuerung",
+    "move": "Bewegen",
+    "softDrop": "Soft Drop",
+    "hardDrop": "Hard Drop",
+    "rotate": "Drehen",
+    "hold": "Halten",
+    "pause": "Pause",
+    "touchTitle": "Touch-Steuerung",
+    "touchMove": "Nach links / rechts wischen zum Bewegen",
+    "touchSoft": "Nach unten wischen für Soft Drop",
+    "touchHard": "Doppeltippen für Hard Drop"
+  },
+  "ads": {
+    "placeholder": "Werbung"
+  }
+}
