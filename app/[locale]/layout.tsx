@@ -2,7 +2,6 @@
 // html/body, 폰트, next-intl Provider, AdSense 스크립트(주석)를 설정한다.
 import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
-import Script from 'next/script';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { locales, type Locale } from '@/i18n/routing';
@@ -55,7 +54,8 @@ export default async function LocaleLayout({
         {/*
           ===== Google AdSense 스크립트 =====
           배포 시 아래 주석을 해제하고 YOUR_PUBLISHER_ID를 실제 게시자 ID로 교체하세요.
-          (.env.local 의 NEXT_PUBLIC_ADSENSE_CLIENT 도 함께 설정)
+          (.env.local 의 NEXT_PUBLIC_ADSENSE_CLIENT 도 함께 설정하고,
+           파일 상단에 `import Script from 'next/script';` 를 추가하세요)
 
           <Script
             async

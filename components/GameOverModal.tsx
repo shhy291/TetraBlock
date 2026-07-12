@@ -42,11 +42,14 @@ export function GameOverModal({
   const [saveState, setSaveState] = useState<SaveState>('idle');
   const savedRef = useRef(false); // React StrictMode 중복 저장 방지
 
-  // 로그인 사용자의 점수를 Supabase에 자동 저장한다
+  // 로그인 사용자의 점수를 Supabase에 자동 저장한다.
+  // 게스트가 이 모달의 CTA로 가입/로그인하면 user prop이 갱신되어
+  // 방금 플레이한 점수도 그 시점에 저장된다 (CTA 문구의 약속 이행).
   useEffect(() => {
     const supabase = getSupabase();
     // 게스트이거나 Supabase 미설정이면 저장하지 않는다 (정책)
     if (!user || !supabase || savedRef.current) return;
+    // 중복 insert 방지 (React StrictMode의 이중 실행 포함)
     savedRef.current = true;
 
     (async () => {
@@ -58,7 +61,13 @@ export function GameOverModal({
         lines: result.lines,
         time_ms: result.timeMs
       });
-      setSaveState(error ? 'error' : 'saved');
+      if (error) {
+        // 실패 시 잠금을 풀어 이후 재시도(재로그인 등)가 가능하게 한다
+        savedRef.current = false;
+        setSaveState('error');
+      } else {
+        setSaveState('saved');
+      }
     })();
   }, [user, result]);
 

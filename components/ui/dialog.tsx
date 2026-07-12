@@ -3,7 +3,7 @@
 // ===== 경량 모달(다이얼로그) 컴포넌트 =====
 // shadcn/ui의 Dialog와 동일한 사용감을 외부 의존성 없이 구현했다.
 // ESC 키 / 백드롭 클릭으로 닫히며, 열려 있는 동안 body 스크롤을 잠근다.
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -16,7 +16,9 @@ interface DialogProps {
 }
 
 export function Dialog({ open, onClose, title, children, className }: DialogProps) {
-  // ESC 키로 닫기 + 배경 스크롤 잠금
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  // ESC 키로 닫기 + 배경 스크롤 잠금 + 열릴 때 모달로 포커스 이동
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -25,6 +27,8 @@ export function Dialog({ open, onClose, title, children, className }: DialogProp
     document.addEventListener('keydown', onKey);
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    // 키보드 사용자를 위해 포커스를 모달 안으로 옮긴다
+    panelRef.current?.focus();
     return () => {
       document.removeEventListener('keydown', onKey);
       document.body.style.overflow = prevOverflow;
@@ -47,6 +51,8 @@ export function Dialog({ open, onClose, title, children, className }: DialogProp
       />
       {/* 모달 본문 */}
       <div
+        ref={panelRef}
+        tabIndex={-1}
         className={cn(
           'relative z-10 w-full max-w-md rounded-2xl border border-surface-lighter',
           'bg-surface-light p-6 shadow-2xl shadow-neon-cyan/10',

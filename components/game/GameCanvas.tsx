@@ -65,7 +65,11 @@ export function GameCanvas({ mode, settings, onGameOver, onQuit }: GameCanvasPro
     const engine = new GameEngine(mode);
     engine.onGameOver = (result) => onGameOver(result);
     engineRef.current = engine;
+    // 이전 게임의 입력 상태가 새 게임으로 이어지지 않도록 완전히 초기화한다
     const input = inputRef.current;
+    input.left = false;
+    input.right = false;
+    input.dir = 0;
     input.dasTimer = 0;
     input.arrTimer = 0;
   }, [mode, onGameOver]);
@@ -263,7 +267,7 @@ export function GameCanvas({ mode, settings, onGameOver, onQuit }: GameCanvasPro
       if (linesRef.current)
         linesRef.current.textContent =
           engine.mode === 'lines40' ? `${engine.lines} / 40` : String(engine.lines);
-      if (levelRef.current) levelRef.current.textContent = String(engine.level);
+      if (levelRef.current) levelRef.current.textContent = String(engine.displayLevel);
       if (timeRef.current)
         timeRef.current.textContent = formatTime(
           engine.mode === 'blitz' ? engine.timeLeftMs : engine.elapsedMs
@@ -345,6 +349,8 @@ export function GameCanvas({ mode, settings, onGameOver, onQuit }: GameCanvasPro
       const engine = engineRef.current;
       if (!engine) return;
       if (e.repeat) return; // OS 키 반복은 무시 (자체 DAS/ARR 사용)
+      // 게임 오버 상태(결과 모달 표시 중)에는 게임 조작 키를 모두 무시한다
+      if (engine.status === 'over') return;
 
       switch (e.code) {
         case 'ArrowLeft':
@@ -434,6 +440,11 @@ export function GameCanvas({ mode, settings, onGameOver, onQuit }: GameCanvasPro
       touch.startX = touch.lastX = t0.clientX;
       touch.startY = touch.lastY = t0.clientY;
       touch.moved = false;
+      // 이전 제스처의 소프트드롭 상태가 남아 있으면 정리한다
+      if (touch.softDrop) {
+        touch.softDrop = false;
+        engine.setSoftDrop(false);
+      }
     };
 
     const onTouchMove = (e: TouchEvent) => {
@@ -488,9 +499,19 @@ export function GameCanvas({ mode, settings, onGameOver, onQuit }: GameCanvasPro
       }
     };
 
+    // 터치가 시스템에 의해 취소될 때(전화 수신 등)도 소프트드롭을 해제한다
+    const onTouchCancel = () => {
+      touch.active = false;
+      if (touch.softDrop) {
+        touch.softDrop = false;
+        engineRef.current?.setSoftDrop(false);
+      }
+    };
+
     board.addEventListener('touchstart', onTouchStart, { passive: false });
     board.addEventListener('touchmove', onTouchMove, { passive: false });
     board.addEventListener('touchend', onTouchEnd, { passive: false });
+    board.addEventListener('touchcancel', onTouchCancel);
 
     // 탭 전환 시 자동 일시정지
     const onVisibility = () => {
@@ -506,6 +527,7 @@ export function GameCanvas({ mode, settings, onGameOver, onQuit }: GameCanvasPro
       board.removeEventListener('touchstart', onTouchStart);
       board.removeEventListener('touchmove', onTouchMove);
       board.removeEventListener('touchend', onTouchEnd);
+      board.removeEventListener('touchcancel', onTouchCancel);
       document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [startGame, togglePause]);

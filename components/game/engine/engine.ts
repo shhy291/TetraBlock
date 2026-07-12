@@ -140,11 +140,11 @@ export class GameEngine {
   // 회전: dir = 1(시계), -1(반시계), 2(180도)
   rotate(dir: 1 | -1 | 2) {
     if (this.status !== 'playing' || !this.active) return;
+    // O 블록은 회전해도 모양이 같으므로 아무것도 하지 않는다
+    if (this.active.type === 'O') return;
+
     const from = this.active.rot;
     const to = (((from + dir) % 4) + 4) % 4 as Rotation;
-
-    // O 블록은 회전해도 모양이 같으므로 즉시 성공 처리
-    if (this.active.type === 'O') return;
 
     // SRS 킥 테이블을 순서대로 시도한다 (y는 위가 양수라 보드 좌표로는 빼준다)
     const kicks = getKicks(this.active.type === 'I', from, to);
@@ -190,6 +190,11 @@ export class GameEngine {
   // 다음에 나올 5개 블록 미리보기
   nextQueue(): PieceType[] {
     return this.bag.peek(5);
+  }
+
+  // HUD에 표시할 레벨 — Blitz처럼 내부 속도가 올라가는 모드도 실제 속도 레벨을 보여준다
+  get displayLevel(): number {
+    return this.effectiveLevel();
   }
 
   // 고스트 피스(낙하 예상 위치)의 y 좌표

@@ -47,13 +47,19 @@ export function AuthModal({ open, onClose, initialMode = 'login' }: AuthModalPro
     try {
       if (mode === 'register') {
         // 회원가입: username은 raw_user_meta_data로 전달 → DB 트리거가 프로필 생성
-        const { error } = await supabase.auth.signUp({
+        const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: { data: { username } }
         });
         if (error) throw error;
-        setMessage({ type: 'info', text: t('checkEmail') });
+        if (data.session) {
+          // 이메일 확인이 꺼진 프로젝트: 즉시 로그인되므로 모달을 닫는다
+          onClose();
+        } else {
+          // 이메일 확인이 켜진 프로젝트: 받은 편지함 확인 안내
+          setMessage({ type: 'info', text: t('checkEmail') });
+        }
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
