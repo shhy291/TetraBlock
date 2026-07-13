@@ -74,6 +74,22 @@ export function GameCanvas({ mode, settings, onGameOver, onQuit }: GameCanvasPro
     input.arrTimer = 0;
   }, [mode, onGameOver]);
 
+  // 나가기: Zen 모드는 게임 오버가 없으므로, 진행 기록이 있으면
+  // 종료 대신 세션 결과 모달을 띄워 기록을 저장할 기회를 준다
+  const handleQuit = useCallback(() => {
+    const engine = engineRef.current;
+    if (
+      engine &&
+      engine.mode === 'zen' &&
+      engine.status !== 'over' &&
+      (engine.score > 0 || engine.lines > 0)
+    ) {
+      engine.forfeit(); // onGameOver 콜백을 통해 결과 모달이 열린다
+      return;
+    }
+    onQuit();
+  }, [onQuit]);
+
   // 일시정지 토글 (오버레이 표시는 rAF 루프에서 처리)
   const togglePause = useCallback(() => {
     const engine = engineRef.current;
@@ -545,7 +561,7 @@ export function GameCanvas({ mode, settings, onGameOver, onQuit }: GameCanvasPro
     <div className="flex h-full w-full flex-col items-center gap-2">
       {/* 상단 컨트롤 바 */}
       <div className="flex w-full max-w-lg items-center justify-between px-1">
-        <Button variant="ghost" size="sm" onClick={onQuit} aria-label={t('quit')}>
+        <Button variant="ghost" size="sm" onClick={handleQuit} aria-label={t('quit')}>
           <X className="h-4 w-4" />
           <span className="ml-1 hidden sm:inline">{t('quit')}</span>
         </Button>

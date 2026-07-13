@@ -180,9 +180,11 @@ export class GameEngine {
     if (this.status === 'paused') this.status = 'playing';
   }
 
-  // 사용자가 직접 종료(메뉴로 나가기 등)할 때 호출
+  // 사용자가 직접 종료(메뉴로 나가기 등)할 때 호출.
+  // Zen은 게임 오버가 없는 모드이므로 종료 시점의 기록을 "완료된 세션"으로 취급한다
+  // (그래야 Zen 기록도 리더보드에 저장될 수 있다)
   forfeit() {
-    if (this.status !== 'over') this.finish(false);
+    if (this.status !== 'over') this.finish(this.mode === 'zen');
   }
 
   // ===== 조회 헬퍼 (렌더러용) =====
