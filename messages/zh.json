@@ -1,0 +1,116 @@
+{
+  "app": {
+    "title": "TetraStack",
+    "tagline": "霓虹方块堆叠，纯粹的技术较量。"
+  },
+  "welcome": {
+    "title": "进入霓虹方块世界",
+    "instructions": "输入用户名以加入，留空则随机分配一个",
+    "placeholder": "用户名",
+    "join": "加入",
+    "randomHint": "留空将获得类似 {name} 的随机名称"
+  },
+  "header": {
+    "leaderboard": "排行榜",
+    "settings": "设置",
+    "login": "登录",
+    "register": "注册",
+    "logout": "退出登录",
+    "language": "语言"
+  },
+  "menu": {
+    "title": "选择模式",
+    "guestNotice": "您正在以访客身份游玩。登录后即可保存分数并加入全球排行榜！",
+    "play": "开始游戏",
+    "modes": {
+      "lines40": { "name": "40 行", "desc": "以最快速度消除 40 行,挑战极限速度。" },
+      "blitz": { "name": "闪电战", "desc": "在 2 分钟内获得尽可能高的分数。" },
+      "marathon": { "name": "马拉松", "desc": "挑战 15 个速度不断提升的关卡。" },
+      "zen": { "name": "禅模式", "desc": "轻松无尽堆叠,没有压力,不会游戏结束。" }
+    }
+  },
+  "game": {
+    "score": "分数",
+    "lines": "行数",
+    "level": "等级",
+    "time": "时间",
+    "hold": "暂存",
+    "next": "下一个",
+    "paused": "已暂停",
+    "resume": "继续",
+    "restart": "重新开始",
+    "quit": "退出",
+    "pause": "暂停"
+  },
+  "gameOver": {
+    "title": "游戏结束",
+    "cleared": "完成!",
+    "score": "分数",
+    "lines": "行数",
+    "time": "时间",
+    "playingAs": "当前身份：{name}",
+    "watchAdRevive": "观看广告获得 1 次免费续关",
+    "guestPrompt": "创建账户即可永久保存您的分数，并在全球排行榜上占据一席之地!",
+    "register": "免费注册",
+    "login": "登录",
+    "saving": "正在保存分数…",
+    "saved": "分数已保存到全球排行榜!",
+    "saveError": "分数保存失败,请重试。",
+    "playAgain": "再玩一次",
+    "backToMenu": "返回菜单"
+  },
+  "auth": {
+    "loginTitle": "登录",
+    "registerTitle": "创建账户",
+    "email": "邮箱",
+    "password": "密码",
+    "username": "用户名",
+    "loginBtn": "登录",
+    "registerBtn": "注册",
+    "switchToRegister": "还没有账户?立即注册",
+    "switchToLogin": "已有账户?立即登录",
+    "checkEmail": "请查收邮件以确认您的邮箱地址!",
+    "error": "出现错误,请重试。",
+    "notConfigured": "尚未配置 Supabase。请将密钥添加到 .env.local。"
+  },
+  "leaderboard": {
+    "title": "全球排行榜",
+    "rank": "#",
+    "player": "玩家",
+    "score": "分数",
+    "time": "时间",
+    "lines": "行数",
+    "empty": "暂无记录,快来成为第一名!",
+    "notConfigured": "排行榜需要配置 Supabase。"
+  },
+  "settings": {
+    "title": "设置",
+    "das": "DAS(延迟自动移动)",
+    "arr": "ARR(自动重复速率)",
+    "ms": "毫秒",
+    "close": "关闭"
+  },
+  "controls": {
+    "title": "操作说明",
+    "move": "移动",
+    "softDrop": "软降",
+    "hardDrop": "硬降",
+    "rotate": "旋转",
+    "hold": "暂存",
+    "pause": "暂停",
+    "touchTitle": "触屏操作",
+    "touchMove": "左右滑动移动方块",
+    "touchSoft": "向下滑动软降",
+    "touchHard": "双击硬降"
+  },
+  "ads": {
+    "placeholder": "广告"
+  },
+  "rewardedAd": {
+    "title": "激励广告",
+    "subtitle": "观看广告即可获得 1 次免费续关",
+    "playing": "广告播放中… 剩余 {sec} 秒",
+    "placeholderNote": "占位符 — 请在此接入您的广告 SDK",
+    "cancel": "不用了，跳过"
+  }
+}

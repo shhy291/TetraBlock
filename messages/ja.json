@@ -1,0 +1,116 @@
+{
+  "app": {
+    "title": "TetraStack",
+    "tagline": "ネオンブロックスタッキング。純粋な実力勝負。"
+  },
+  "welcome": {
+    "title": "ネオングリッドへようこそ",
+    "instructions": "参加するにはユーザー名を入力してください。空欄の場合はランダムな名前になります",
+    "placeholder": "ユーザー名",
+    "join": "参加する",
+    "randomHint": "空欄にすると {name} のような名前になります"
+  },
+  "header": {
+    "leaderboard": "ランキング",
+    "settings": "設定",
+    "login": "ログイン",
+    "register": "新規登録",
+    "logout": "ログアウト",
+    "language": "言語"
+  },
+  "menu": {
+    "title": "モードを選択",
+    "guestNotice": "ゲストとしてプレイ中です。ログインするとスコアを保存して世界ランキングに参加できます！",
+    "play": "プレイ",
+    "modes": {
+      "lines40": { "name": "40ライン", "desc": "40ラインを最速でクリア。スピード勝負。" },
+      "blitz": { "name": "ブリッツ", "desc": "2分間でできるだけ高いスコアを目指そう。" },
+      "marathon": { "name": "マラソン", "desc": "どんどん速くなる15レベルを生き残ろう。" },
+      "zen": { "name": "禅モード", "desc": "のんびりエンドレス。プレッシャーもゲームオーバーもなし。" }
+    }
+  },
+  "game": {
+    "score": "スコア",
+    "lines": "ライン",
+    "level": "レベル",
+    "time": "タイム",
+    "hold": "ホールド",
+    "next": "ネクスト",
+    "paused": "一時停止中",
+    "resume": "再開",
+    "restart": "リスタート",
+    "quit": "やめる",
+    "pause": "一時停止"
+  },
+  "gameOver": {
+    "title": "ゲームオーバー",
+    "cleared": "クリア!",
+    "score": "スコア",
+    "lines": "ライン",
+    "time": "タイム",
+    "playingAs": "{name} としてプレイ中",
+    "watchAdRevive": "広告を見て1回だけ続行する",
+    "guestPrompt": "アカウントを作成すると、スコアを永久に保存して世界ランキングに自分の順位を刻めます!",
+    "register": "無料登録",
+    "login": "ログイン",
+    "saving": "スコアを保存中…",
+    "saved": "スコアを世界ランキングに保存しました!",
+    "saveError": "スコアの保存に失敗しました。もう一度お試しください。",
+    "playAgain": "もう一度プレイ",
+    "backToMenu": "メニューに戻る"
+  },
+  "auth": {
+    "loginTitle": "ログイン",
+    "registerTitle": "アカウント作成",
+    "email": "メールアドレス",
+    "password": "パスワード",
+    "username": "ユーザー名",
+    "loginBtn": "ログイン",
+    "registerBtn": "登録する",
+    "switchToRegister": "アカウントをお持ちでない方はこちら",
+    "switchToLogin": "すでにアカウントをお持ちの方はこちら",
+    "checkEmail": "確認メールを送信しました。受信トレイをご確認ください!",
+    "error": "エラーが発生しました。もう一度お試しください。",
+    "notConfigured": "Supabase が設定されていません。.env.local にキーを追加してください。"
+  },
+  "leaderboard": {
+    "title": "世界ランキング",
+    "rank": "#",
+    "player": "プレイヤー",
+    "score": "スコア",
+    "time": "タイム",
+    "lines": "ライン",
+    "empty": "まだ記録がありません。最初の記録を作ろう!",
+    "notConfigured": "ランキングには Supabase の設定が必要です。"
+  },
+  "settings": {
+    "title": "設定",
+    "das": "DAS(横移動開始までの時間)",
+    "arr": "ARR(自動リピート速度)",
+    "ms": "ミリ秒",
+    "close": "閉じる"
+  },
+  "controls": {
+    "title": "操作方法",
+    "move": "移動",
+    "softDrop": "ソフトドロップ",
+    "hardDrop": "ハードドロップ",
+    "rotate": "回転",
+    "hold": "ホールド",
+    "pause": "一時停止",
+    "touchTitle": "タッチ操作",
+    "touchMove": "左右スワイプで移動",
+    "touchSoft": "下スワイプでソフトドロップ",
+    "touchHard": "ダブルタップでハードドロップ"
+  },
+  "ads": {
+    "placeholder": "広告"
+  },
+  "rewardedAd": {
+    "title": "リワード広告",
+    "subtitle": "広告を見ると1回だけ続行できます",
+    "playing": "広告再生中… 残り{sec}秒",
+    "placeholderNote": "プレースホルダー — ここに広告SDKを組み込んでください",
+    "cancel": "結構です、スキップ"
+  }
+}

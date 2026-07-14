@@ -1,0 +1,16 @@
+# 의존성
+/node_modules
+
+# Next.js 빌드 산출물
+/.next
+/out
+
+# 환경 변수 (비밀 키는 절대 커밋하지 않는다)
+.env
+.env.local
+.env*.local
+
+# 기타
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
