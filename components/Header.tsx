@@ -11,6 +11,7 @@ import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 interface HeaderProps {
   user: User | null;
   username: string | null;
+  guestName: string | null; // 로그인하지 않은 경우의 임시 닉네임
   onOpenLeaderboard: () => void;
   onOpenSettings: () => void;
   onOpenAuth: (mode: 'login' | 'register') => void;
@@ -20,6 +21,7 @@ interface HeaderProps {
 export function Header({
   user,
   username,
+  guestName,
   onOpenLeaderboard,
   onOpenSettings,
   onOpenAuth,
@@ -60,6 +62,12 @@ export function Header({
           </div>
         ) : (
           <div className="flex items-center gap-1 sm:gap-1.5">
+            {guestName && (
+              <span className="hidden max-w-[100px] items-center gap-1 truncate text-xs text-slate-400 sm:flex">
+                <UserRound className="h-3.5 w-3.5 text-slate-500" />
+                {guestName}
+              </span>
+            )}
             <Button variant="ghost" size="sm" className="px-2 sm:px-3" onClick={() => onOpenAuth('login')}>
               {t('login')}
             </Button>

@@ -180,6 +180,19 @@ export class GameEngine {
     if (this.status === 'paused') this.status = 'playing';
   }
 
+  // 리워드 광고 시청 보상: 탑아웃으로 끝난 게임을 이어서 계속한다.
+  // 점수/라인/레벨/경과 시간은 그대로 유지하고 보드만 비워 다시 쌓을 공간을 준다.
+  // 호출 횟수 제한(게임당 1회)은 UI 쪽(GameApp)에서 관리한다.
+  revive() {
+    if (this.status !== 'over') return;
+    this.board = Array.from({ length: TOTAL_ROWS }, () => Array<Cell>(COLS).fill(null));
+    this.combo = -1;
+    this.backToBack = false;
+    this.overFired = false; // 다시 탑아웃하면 onGameOver가 재발동되도록 잠금 해제
+    this.status = 'playing';
+    this.spawn();
+  }
+
   // 사용자가 직접 종료(메뉴로 나가기 등)할 때 호출.
   // Zen은 게임 오버가 없는 모드이므로 종료 시점의 기록을 "완료된 세션"으로 취급한다
   // (그래야 Zen 기록도 리더보드에 저장될 수 있다)

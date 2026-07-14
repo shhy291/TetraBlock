@@ -3,6 +3,13 @@
     "title": "TetraStack",
     "tagline": "Apilado de bloques neón. Pura habilidad."
   },
+  "welcome": {
+    "title": "Entra en la cuadrícula de neón",
+    "instructions": "ESCRIBE UN NOMBRE DE USUARIO PARA UNIRTE, O DÉJALO EN BLANCO PARA OBTENER UNO ALEATORIO",
+    "placeholder": "Nombre de usuario",
+    "join": "ENTRAR",
+    "randomHint": "Déjalo en blanco para obtener algo como {name}"
+  },
   "header": {
     "leaderboard": "Clasificación",
     "settings": "Ajustes",
@@ -41,7 +48,9 @@
     "score": "Puntos",
     "lines": "Líneas",
     "time": "Tiempo",
-    "guestPrompt": "¡Crea una cuenta para guardar tus puntuaciones y unirte a la clasificación mundial!",
+    "playingAs": "Jugando como {name}",
+    "watchAdRevive": "Ver anuncio para 1 continuación gratis",
+    "guestPrompt": "¡Crea una cuenta para guardar tus puntuaciones de forma permanente y reclamar tu lugar en la clasificación mundial!",
     "register": "Regístrate gratis",
     "login": "Iniciar sesión",
     "saving": "Guardando tu puntuación…",
@@ -96,5 +105,12 @@
   },
   "ads": {
     "placeholder": "Publicidad"
+  },
+  "rewardedAd": {
+    "title": "Anuncio con recompensa",
+    "subtitle": "Mira este anuncio para obtener una Continuación gratis",
+    "playing": "Reproduciendo anuncio… quedan {sec}s",
+    "placeholderNote": "Marcador de posición — conecta aquí tu SDK de anuncios",
+    "cancel": "No, gracias, omitir"
   }
 }

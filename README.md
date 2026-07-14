@@ -17,15 +17,26 @@ Next.js 14 (App Router) + TypeScript + Tailwind CSS + Supabase 로 제작되었�
 | ⌨️ 정밀 조작 | DAS / ARR 밀리초 단위 커스터마이즈 (설정 모달) |
 | 📱 모바일 최적화 | 스와이프 이동·소프트드롭, 더블 탭 하드드롭, 대형 홀드/회전 터치 버튼, 반응형 캔버스 |
 | 🌍 다국어 (next-intl) | English · 中文 · 日本語 · Español · Deutsch — 우측 상단 지구본 아이콘으로 전환 |
+| 👤 환영 화면 (게스트 닉네임) | 첫 방문 시 tetr.io 스타일 입력창 — 이름을 적으면 그 이름으로, 비워두면 `Guest_1234` 랜덤 닉네임으로 즉시 입장 |
+| 🎬 리워드 광고 부활 | 탑아웃(패배) 후 광고 시청 플레이스홀더로 게임당 1회 한정 이어하기 |
 | 🏆 글로벌 리더보드 | Supabase + RLS. 로그인 사용자만 점수 저장, 게스트는 열람만 가능 |
 | 💰 AdSense 수익화 | 상단 배너 / 데스크톱 사이드바 / 모바일 하단 고정 배너 (플레이스홀더 포함) |
 
 ### 게스트 vs 로그인 사용자 정책
 
-- **게스트**: 모든 모드를 즉시 플레이할 수 있지만 점수는 **어디에도 저장되지 않습니다** (localStorage 포함).
-  게임 오버 시 회원가입/로그인 유도 배너가 표시됩니다.
+- **게스트**: 환영 화면에서 정한 임시 닉네임(계정 아님)으로 모든 모드를 즉시 플레이할 수 있지만,
+  점수는 **어디에도 저장되지 않습니다** (localStorage 포함). 닉네임은 `sessionStorage`에만 보관되어
+  탭을 닫으면 사라집니다. 게임 오버 시 회원가입/로그인 유도 배너가 표시됩니다.
 - **로그인 사용자**: 게임 종료 시 점수가 Supabase에 자동 저장되고 글로벌 리더보드에 등록됩니다.
   이 정책은 프런트엔드뿐 아니라 **DB의 RLS 정책으로도 강제**됩니다 (`auth.uid() = user_id`).
+
+### 리워드 광고 부활 연동 가이드
+
+`components/RewardedAdModal.tsx`는 실제 광고 SDK 없이 30초 카운트다운으로 리워드 광고 시청을
+시뮬레이션하는 플레이스홀더입니다. 실제 배포 시 `onComplete()` 호출 부분을 Google AdMob/IMA,
+AppLovin MAX 등 리워드 광고 SDK의 콜백으로 교체하세요. 보상(부활)은 `GameEngine.revive()`
+(`components/game/engine/engine.ts`)가 처리하며, 점수/라인/레벨은 유지한 채 보드만 비웁니다.
+게임당 1회 제한은 `GameApp.tsx`의 `reviveUsed` 상태로 관리됩니다.
 
 ---
 
@@ -160,7 +171,9 @@ npm run dev
 │   │   ├── GameCanvas.tsx   # 캔버스 렌더링 + 키보드(DAS/ARR)·터치 입력
 │   │   └── TouchControls.tsx# 모바일 대형 터치 버튼
 │   ├── ui/                  # shadcn 스타일 Button / Dialog
-│   ├── GameApp.tsx          # 최상위 상태 관리 (뷰, 인증, 모달)
+│   ├── GameApp.tsx          # 최상위 상태 관리 (뷰, 인증, 게스트 닉네임, 부활, 모달)
+│   ├── WelcomeModal.tsx     # 환영 화면 (게스트 닉네임 입력/랜덤 생성)
+│   ├── RewardedAdModal.tsx  # 리워드 광고 플레이스홀더 (부활 1회)
 │   ├── Header.tsx / LanguageSwitcher.tsx / AdBanner.tsx
 │   ├── AuthModal.tsx / Leaderboard.tsx / GameOverModal.tsx
 │   └── ModeSelect.tsx / SettingsModal.tsx
@@ -168,7 +181,7 @@ npm run dev
 ├── messages/                # en·zh·ja·es·de 번역 JSON
 ├── middleware.ts            # 로케일 협상 미들웨어
 ├── supabase/schema.sql      # 테이블 + RLS + 트리거
-└── lib/                     # cn() 유틸, Supabase 클라이언트
+└── lib/                     # cn() 유틸, Supabase 클라이언트, 게스트 닉네임(guestName.ts)
 ```
 
 ---

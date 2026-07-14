@@ -2,7 +2,7 @@
 
 // ===== 게임 캔버스 컴포넌트 =====
 // 엔진 구동(requestAnimationFrame), 캔버스 렌더링, 키보드(DAS/ARR)·터치 입력을 담당한다.
-import { useCallback, useEffect, useRef } from 'react';
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { Pause, Play, RotateCcw, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -24,6 +24,11 @@ interface GameCanvasProps {
   onQuit: () => void;
 }
 
+// GameApp이 리워드 광고 보상(부활)을 트리거할 수 있도록 외부에 노출하는 핸들
+export interface GameCanvasHandle {
+  revive: () => void;
+}
+
 // 시간을 mm:ss.d 형식으로 포맷한다
 function formatTime(ms: number): string {
   const totalSec = ms / 1000;
@@ -33,7 +38,10 @@ function formatTime(ms: number): string {
   return `${m}:${s.toString().padStart(2, '0')}.${d}`;
 }
 
-export function GameCanvas({ mode, settings, onGameOver, onQuit }: GameCanvasProps) {
+export const GameCanvas = forwardRef<GameCanvasHandle, GameCanvasProps>(function GameCanvas(
+  { mode, settings, onGameOver, onQuit },
+  ref
+) {
   const t = useTranslations('game');
 
   // 캔버스와 HUD DOM 참조 (리렌더 없이 매 프레임 직접 갱신)
@@ -97,6 +105,11 @@ export function GameCanvas({ mode, settings, onGameOver, onQuit }: GameCanvasPro
     if (engine.status === 'playing') engine.pause();
     else if (engine.status === 'paused') engine.resume();
   }, []);
+
+  // 리워드 광고 시청 완료 시 GameApp이 호출하는 부활 트리거를 외부에 노출한다
+  useImperativeHandle(ref, () => ({
+    revive: () => engineRef.current?.revive()
+  }), []);
 
   // ===== 메인 게임 루프 & 렌더링 =====
   useEffect(() => {
@@ -640,4 +653,4 @@ export function GameCanvas({ mode, settings, onGameOver, onQuit }: GameCanvasPro
       <TouchControls onAction={engineAction} />
     </div>
   );
-}
+});

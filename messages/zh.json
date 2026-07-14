@@ -3,6 +3,13 @@
     "title": "TetraStack",
     "tagline": "霓虹方块堆叠，纯粹的技术较量。"
   },
+  "welcome": {
+    "title": "进入霓虹方块世界",
+    "instructions": "输入用户名以加入，留空则随机分配一个",
+    "placeholder": "用户名",
+    "join": "加入",
+    "randomHint": "留空将获得类似 {name} 的随机名称"
+  },
   "header": {
     "leaderboard": "排行榜",
     "settings": "设置",
@@ -41,7 +48,9 @@
     "score": "分数",
     "lines": "行数",
     "time": "时间",
-    "guestPrompt": "创建账户即可保存您的分数并加入全球排行榜!",
+    "playingAs": "当前身份：{name}",
+    "watchAdRevive": "观看广告获得 1 次免费续关",
+    "guestPrompt": "创建账户即可永久保存您的分数，并在全球排行榜上占据一席之地!",
     "register": "免费注册",
     "login": "登录",
     "saving": "正在保存分数…",
@@ -96,5 +105,12 @@
   },
   "ads": {
     "placeholder": "广告"
+  },
+  "rewardedAd": {
+    "title": "激励广告",
+    "subtitle": "观看广告即可获得 1 次免费续关",
+    "playing": "广告播放中… 剩余 {sec} 秒",
+    "placeholderNote": "占位符 — 请在此接入您的广告 SDK",
+    "cancel": "不用了，跳过"
   }
 }

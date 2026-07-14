@@ -7,7 +7,7 @@
 //  - 로그인 사용자: Supabase scores 테이블에 자동 저장하고 저장 상태를 표시한다.
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { CheckCircle2, Loader2, Sparkles, TriangleAlert } from 'lucide-react';
+import { CheckCircle2, Clapperboard, Loader2, Sparkles, TriangleAlert } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
 import { Dialog } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -17,9 +17,12 @@ import type { GameResult } from '@/components/game/engine/types';
 interface GameOverModalProps {
   result: GameResult;
   user: User | null; // null = 게스트
+  guestName: string | null; // 게스트 임시 닉네임 (로그인 사용자는 무시)
+  reviveAvailable: boolean; // 이번 게임에서 아직 리워드 광고 부활을 쓰지 않았는지
   onPlayAgain: () => void;
   onBackToMenu: () => void;
   onRequestAuth: (mode: 'login' | 'register') => void;
+  onWatchAdRevive: () => void;
 }
 
 type SaveState = 'idle' | 'saving' | 'saved' | 'error';
@@ -34,9 +37,12 @@ function fmtTime(ms: number): string {
 export function GameOverModal({
   result,
   user,
+  guestName,
+  reviveAvailable,
   onPlayAgain,
   onBackToMenu,
-  onRequestAuth
+  onRequestAuth,
+  onWatchAdRevive
 }: GameOverModalProps) {
   const t = useTranslations('gameOver');
   const [saveState, setSaveState] = useState<SaveState>('idle');
@@ -89,6 +95,18 @@ export function GameOverModal({
         </div>
       </div>
 
+      {/* 리워드 광고 부활 — 탑아웃으로 끝난 게임에서, 게임당 1회만 제공된다 */}
+      {!result.finished && reviveAvailable && (
+        <button
+          onClick={onWatchAdRevive}
+          className="mb-5 flex w-full items-center justify-center gap-2 rounded-xl border border-neon-amber/50
+            bg-neon-amber/10 py-3 text-sm font-bold text-neon-amber transition-colors hover:bg-neon-amber/20"
+        >
+          <Clapperboard className="h-4 w-4" />
+          {t('watchAdRevive')}
+        </button>
+      )}
+
       {user ? (
         /* ===== 로그인 사용자: 저장 상태 표시 ===== */
         <div className="mb-5 flex items-center justify-center gap-2 rounded-xl border border-surface-lighter bg-surface p-3 text-sm">
@@ -115,6 +133,9 @@ export function GameOverModal({
         /* ===== 게스트: 고전환 회원가입 유도 CTA ===== */
         <div className="mb-5 rounded-xl border border-neon-cyan/40 bg-neon-cyan/5 p-4 text-center">
           <Sparkles className="mx-auto mb-2 h-6 w-6 animate-pulseGlow text-neon-cyan" />
+          {guestName && (
+            <p className="mb-1 text-xs text-slate-500">{t('playingAs', { name: guestName })}</p>
+          )}
           <p className="mb-3 text-sm font-medium leading-relaxed text-slate-200">
             {t('guestPrompt')}
           </p>

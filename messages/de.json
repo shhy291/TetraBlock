@@ -3,6 +3,13 @@
     "title": "TetraStack",
     "tagline": "Neon-Blockstapeln. Reines Können."
   },
+  "welcome": {
+    "title": "Betritt das Neon-Grid",
+    "instructions": "GIB EINEN BENUTZERNAMEN EIN, UM BEIZUTRETEN, ODER LASS DAS FELD LEER FÜR EINEN ZUFÄLLIGEN NAMEN",
+    "placeholder": "Benutzername",
+    "join": "BEITRETEN",
+    "randomHint": "Leer lassen für etwas wie {name}"
+  },
   "header": {
     "leaderboard": "Bestenliste",
     "settings": "Einstellungen",
@@ -41,7 +48,9 @@
     "score": "Punkte",
     "lines": "Zeilen",
     "time": "Zeit",
-    "guestPrompt": "Erstelle ein Konto, um deine Punkte zu speichern und der globalen Bestenliste beizutreten!",
+    "playingAs": "Du spielst als {name}",
+    "watchAdRevive": "Werbung ansehen für 1 kostenlose Fortsetzung",
+    "guestPrompt": "Erstelle ein Konto, um deine Punkte dauerhaft zu speichern und dir deinen Platz in der globalen Bestenliste zu sichern!",
     "register": "Kostenlos registrieren",
     "login": "Anmelden",
     "saving": "Punktzahl wird gespeichert…",
@@ -96,5 +105,12 @@
   },
   "ads": {
     "placeholder": "Werbung"
+  },
+  "rewardedAd": {
+    "title": "Werbevideo mit Belohnung",
+    "subtitle": "Sieh dir dieses Video an, um eine kostenlose Fortsetzung zu erhalten",
+    "playing": "Werbung läuft… noch {sec}s",
+    "placeholderNote": "Platzhalter — hier dein Werbe-SDK einbinden",
+    "cancel": "Nein danke, überspringen"
   }
 }

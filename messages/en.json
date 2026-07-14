@@ -3,6 +3,13 @@
     "title": "TetraStack",
     "tagline": "Neon block stacking. Pure skill."
   },
+  "welcome": {
+    "title": "Enter the neon grid",
+    "instructions": "ENTER A USERNAME TO JOIN, OR LEAVE IT BLANK TO GET A RANDOM ONE",
+    "placeholder": "Username",
+    "join": "JOIN",
+    "randomHint": "Leave it blank for something like {name}"
+  },
   "header": {
     "leaderboard": "Leaderboard",
     "settings": "Settings",
@@ -41,7 +48,9 @@
     "score": "Score",
     "lines": "Lines",
     "time": "Time",
-    "guestPrompt": "Create an account to save your scores and join the global leaderboard!",
+    "playingAs": "Playing as {name}",
+    "watchAdRevive": "Watch ad for 1 free continue",
+    "guestPrompt": "Create an account to save your scores permanently and claim your spot on the global leaderboard!",
     "register": "Sign up free",
     "login": "Log in",
     "saving": "Saving your score…",
@@ -96,5 +105,12 @@
   },
   "ads": {
     "placeholder": "Advertisement"
+  },
+  "rewardedAd": {
+    "title": "Rewarded Ad",
+    "subtitle": "Watch this ad to get one free Continue",
+    "playing": "Ad playing… {sec}s left",
+    "placeholderNote": "Placeholder — plug in your ad SDK here",
+    "cancel": "No thanks, skip"
   }
 }
