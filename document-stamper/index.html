@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Document Stamper — Local Header Stamping</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">📌</span>
+      <span class="brand-name">Document Stamper</span>
+    </div>
+    <div class="privacy-badge" title="No file ever leaves your device">
+      <span class="dot"></span>
+      All files are processed 100% locally on your machine
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <section class="panel form-panel">
+      <div class="card">
+        <h2 class="card-title">1. Upload a document</h2>
+        <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload a file">
+          <input id="fileInput" type="file" accept=".pdf,.docx,.png,.jpg,.jpeg,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/png,image/jpeg" hidden>
+          <div class="dropzone-icon">📄</div>
+          <p class="dropzone-text"><strong>Drag &amp; drop</strong> a PDF, Word (.docx) or image (PNG/JPG) file<br>or <span class="link">browse your files</span></p>
+          <p class="dropzone-hint">Nothing is uploaded — the file stays on this device.</p>
+        </div>
+        <div id="fileInfo" class="file-info hidden">
+          <div class="file-info-text">
+            <strong id="fileName"></strong>
+            <span id="fileMeta"></span>
+          </div>
+          <button id="clearFileBtn" class="btn-text" type="button">Remove</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">2. Header details</h2>
+        <div class="field">
+          <label for="senderInput">Author / Sender</label>
+          <input id="senderInput" type="text" placeholder="Who created or sent this document">
+        </div>
+        <div class="field">
+          <label for="dateInput">Date &amp; Time</label>
+          <input id="dateInput" type="datetime-local">
+        </div>
+        <div class="field">
+          <label for="recipientInput">Recipient</label>
+          <input id="recipientInput" type="text" placeholder="Who receives this document">
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">3. Download</h2>
+        <button id="downloadBtn" class="btn-primary" type="button" disabled>Download stamped file</button>
+        <p id="statusText" class="status-text">Upload a document to get started.</p>
+      </div>
+    </section>
+
+    <section class="panel preview-panel">
+      <div class="card preview-card">
+        <h2 class="card-title">Live preview</h2>
+        <div id="previewEmpty" class="preview-empty">
+          <div class="preview-empty-icon">🖼️</div>
+          <p>Your stamped document preview will appear here.</p>
+        </div>
+        <div id="previewCanvasWrap" class="preview-canvas-wrap hidden">
+          <canvas id="previewCanvas"></canvas>
+        </div>
+        <div id="previewDoc" class="preview-doc hidden"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p>
+      🔒 Runs entirely in your browser. PDF, Word and image processing happen on-device using client-side JavaScript —
+      no document content is ever sent over the network.
+    </p>
+  </footer>
+
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+  <script src="https://unpkg.com/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="https://unpkg.com/mammoth@1.8.0/mammoth.browser.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
